@@ -305,9 +305,11 @@ export const App: React.FC = () => {
   }, [loadState]);
 
   // URL Navigation Handlers
+  const appBase = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
+
   const navigateToAdmin = () => {
     try {
-      window.history.pushState({}, '', '/admin');
+      window.history.pushState({}, '', `${appBase}/admin`);
     } catch {
       window.location.hash = '#/admin';
     }
@@ -317,7 +319,7 @@ export const App: React.FC = () => {
 
   const navigateToStorefront = () => {
     try {
-      window.history.pushState({}, '', '/');
+      window.history.pushState({}, '', appBase ? `${appBase}/` : '/');
     } catch {
       window.location.hash = '';
     }
@@ -332,7 +334,7 @@ export const App: React.FC = () => {
     const slug = categoryToSlug(slugOrCategory);
     const meta = getCategoryMeta(slug, storageService.getProducts());
     try {
-      window.history.pushState({}, '', `/category/${slug}`);
+      window.history.pushState({}, '', `${appBase}/category/${slug}`);
     } catch {
       window.location.hash = `#/category/${slug}`;
     }
@@ -340,7 +342,7 @@ export const App: React.FC = () => {
     setActiveCategorySlug(slug);
     setSelectedCategory(meta.categoryKey);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+  }, [appBase]);
 
   const handleOpenQuickView = useCallback((p: Product) => {
     setQuickViewProduct(p);
@@ -572,7 +574,7 @@ export const App: React.FC = () => {
       <HoneypotPortal
         onBackToStore={() => {
           try {
-            window.history.pushState({}, '', '/');
+            window.history.pushState({}, '', appBase ? `${appBase}/` : '/');
           } catch {
             window.location.hash = '';
           }

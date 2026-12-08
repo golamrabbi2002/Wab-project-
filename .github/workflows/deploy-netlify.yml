@@ -1,4 +1,4 @@
-name: Auto Build & Deploy to Netlify
+name: Auto Build & Dual Deploy (GitHub Pages + Netlify)
 
 on:
   push:
@@ -6,17 +6,17 @@ on:
       - '**'
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
-  group: netlify-auto-deploy-${{ github.ref }}
+  group: dual-auto-deploy-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build_and_deploy:
-    name: Auto Build on GitHub & Deploy to Netlify
+    name: Build & Deploy (GitHub Pages + Netlify)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
 
     steps:
       - name: Checkout Repository
@@ -48,18 +48,121 @@ jobs:
       - name: TypeScript Diagnostics (Non-Blocking)
         run: |
           if [ -f "tsconfig.json" ]; then
-            npx tsc --noEmit || echo "::warning::TypeScript check reported diagnostics; continuing with production bundle build."
+            npx tsc --noEmit || echo "::warning::TypeScript check reported diagnostics; continuing with production builds."
           else
             echo "No tsconfig.json found, skipping type check."
           fi
 
-      - name: Build Production Bundle (Universal Static Output)
+      - name: Detect GitHub Pages Base Path & Custom Domain
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO_FULL: ${{ github.repository }}
+          REPO_NAME: ${{ github.event.repository.name }}
+          REPO_OWNER: ${{ github.repository_owner }}
+        run: |
+          rm -f /tmp/pages_cname
+          PAGES_CNAME=""
+
+          # 1. Check root CNAME file if committed
+          if [ -f "CNAME" ]; then
+            PAGES_CNAME=$(tr -d '[:space:]' < CNAME)
+          fi
+
+          # 2. Check existing gh-pages branch CNAME so custom domain is never overwritten
+          if [ -z "$PAGES_CNAME" ]; then
+            if git fetch --depth=1 origin gh-pages >/dev/null 2>&1; then
+              PAGES_CNAME=$(git show origin/gh-pages:CNAME 2>/dev/null | tr -d '[:space:]' || true)
+            fi
+          fi
+
+          # 3. Check GitHub Pages API cname setting
+          if [ -z "$PAGES_CNAME" ]; then
+            curl -sS -H "Authorization: Bearer $GITHUB_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/$REPO_FULL/pages" -o /tmp/gh_pages_info.json || true
+            API_CNAME=$(node -e "try{const d=JSON.parse(require('fs').readFileSync('/tmp/gh_pages_info.json','utf8')); console.log(d.cname||'');}catch{}" 2>/dev/null || true)
+            if [ -n "$API_CNAME" ]; then
+              PAGES_CNAME="$API_CNAME"
+            fi
+          fi
+
+          if [ -n "$PAGES_CNAME" ]; then
+            echo "$PAGES_CNAME" > /tmp/pages_cname
+            PAGES_BASE="/"
+            PAGES_URL="https://$PAGES_CNAME/"
+          elif [ "$REPO_NAME" = "${REPO_OWNER}.github.io" ]; then
+            PAGES_BASE="/"
+            PAGES_URL="https://${REPO_OWNER}.github.io/"
+          else
+            PAGES_BASE="/${REPO_NAME}/"
+            PAGES_URL="https://${REPO_OWNER}.github.io/${REPO_NAME}/"
+          fi
+
+          echo "PAGES_BASE=$PAGES_BASE" >> "$GITHUB_ENV"
+          echo "PAGES_URL=$PAGES_URL" >> "$GITHUB_ENV"
+          echo "GitHub Pages base path: $PAGES_BASE (URL: $PAGES_URL)"
+
+      - name: Build & Deploy to GitHub Pages (Always Active)
+        env:
+          CI: 'false'
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          CURRENT_BRANCH: ${{ github.ref_name }}
+        run: |
+          if [ "$CURRENT_BRANCH" != "$DEFAULT_BRANCH" ] && [ "$CURRENT_BRANCH" != "main" ] && [ "$CURRENT_BRANCH" != "master" ]; then
+            echo "Non-default branch '$CURRENT_BRANCH' -> skipping gh-pages overwrite."
+            exit 0
+          fi
+
+          if grep -q '"vite"' package.json; then
+            echo "Building GitHub Pages bundle with base='$PAGES_BASE'..."
+            npx vite build --base="$PAGES_BASE" --outDir=dist-pages
+          else
+            echo "Running npm run build..."
+            npm run build
+            rm -rf dist-pages
+            cp -r dist dist-pages
+          fi
+
+          if [ ! -f "dist-pages/index.html" ]; then
+            echo "::error::GitHub Pages build completed but dist-pages/index.html was not found."
+            exit 1
+          fi
+
+          # Enable SPA deep-link routing & bypass Jekyll on GitHub Pages
+          cp dist-pages/index.html dist-pages/404.html
+          touch dist-pages/.nojekyll
+          if [ -f /tmp/pages_cname ]; then
+            cp /tmp/pages_cname dist-pages/CNAME
+          fi
+
+          rm -rf /tmp/gh-pages-deploy
+          mkdir -p /tmp/gh-pages-deploy
+          cp -r dist-pages/. /tmp/gh-pages-deploy/
+
+          cd /tmp/gh-pages-deploy
+          git init
+          git checkout -B gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Auto deploy GitHub Pages (${{ github.sha }})"
+          git push --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages:gh-pages
+
+          echo "✅ GitHub Pages deployed successfully: $PAGES_URL"
+          {
+            echo "### ✅ GitHub Pages Deploy: Success"
+            echo "- Live URL: $PAGES_URL"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Build Production Bundle for Netlify (dist/)
         env:
           CI: 'false'
         run: |
           if grep -q '"vite"' package.json; then
-            echo "Building Vite production bundle into dist/..."
-            npx vite build
+            echo "Building Netlify root production bundle into dist/..."
+            npx vite build --base="/" --outDir=dist
           else
             echo "Running npm run build..."
             npm run build
@@ -74,7 +177,7 @@ jobs:
           done
 
           if [ -z "$PUBLISH_DIR" ]; then
-            echo "::error::Build finished but no index.html was found in dist/, build/, out/, or public/."
+            echo "::error::Netlify build finished but no index.html was found."
             exit 1
           fi
 
@@ -83,31 +186,34 @@ jobs:
           fi
 
           echo "PUBLISH_DIR=$PUBLISH_DIR" >> "$GITHUB_ENV"
-          echo "Detected publish output directory: $PUBLISH_DIR"
+          echo "Netlify publish output directory ready: $PUBLISH_DIR"
 
-      - name: Verify & Sanitize Netlify Secrets
+      - name: Auto Deploy to Netlify (Auto-Resumes When Monthly Credits Renew)
         env:
           RAW_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           RAW_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          CURRENT_BRANCH: ${{ github.ref_name }}
         run: |
           CLEAN_TOKEN=$(printf "%s" "$RAW_TOKEN" | tr -d "[:space:]\"'")
           CLEAN_SITE=$(printf "%s" "$RAW_SITE_ID" | tr -d "[:space:]\"'")
 
-          # Normalize if user pasted full Netlify dashboard URL
           CLEAN_SITE="${CLEAN_SITE#https://}"
           CLEAN_SITE="${CLEAN_SITE#http://}"
           CLEAN_SITE="${CLEAN_SITE#app.netlify.com/sites/}"
           CLEAN_SITE="${CLEAN_SITE#app.netlify.com/projects/}"
           CLEAN_SITE="${CLEAN_SITE%%/*}"
 
-          if [ -z "$CLEAN_TOKEN" ]; then
-            echo "::error::Missing GitHub Secret: NETLIFY_AUTH_TOKEN. Add it in Repo Settings > Secrets and variables > Actions."
-            exit 1
+          if [ -z "$CLEAN_TOKEN" ] || [ -z "$CLEAN_SITE" ]; then
+            echo "::warning::NETLIFY_AUTH_TOKEN or NETLIFY_SITE_ID secret is not set. Skipped Netlify deploy (GitHub Pages is live)."
+            {
+              echo "### ⚠️ Netlify Deploy: Skipped (Secrets missing)"
+              echo "- Add NETLIFY_AUTH_TOKEN and NETLIFY_SITE_ID in GitHub Secrets to enable Netlify auto-deploy."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
           fi
-          if [ -z "$CLEAN_SITE" ]; then
-            echo "::error::Missing GitHub Secret: NETLIFY_SITE_ID. Add it in Repo Settings > Secrets and variables > Actions."
-            exit 1
-          fi
+
+          echo "::add-mask::$CLEAN_TOKEN"
 
           HTTP_CODE=$(curl -sS -o /tmp/netlify_site_check.json -w "%{http_code}" \
             -H "Authorization: Bearer $CLEAN_TOKEN" \
@@ -120,46 +226,64 @@ jobs:
           fi
 
           if [ "$HTTP_CODE" = "401" ] || [ "$HTTP_CODE" = "403" ]; then
-            echo "::error::NETLIFY_AUTH_TOKEN is invalid or expired (HTTP $HTTP_CODE). Generate a new Personal Access Token in Netlify and update the GitHub Secret."
-            exit 1
+            echo "::warning::Netlify token rejected or account restricted (HTTP $HTTP_CODE). GitHub Pages remains live."
+            {
+              echo "### ⚠️ Netlify Deploy: Skipped (HTTP $HTTP_CODE)"
+              echo "- Token rejected or account billing restricted. GitHub Pages deployed normally."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
           elif [ "$HTTP_CODE" != "200" ]; then
-            echo "::error::Could not find Netlify site for NETLIFY_SITE_ID='$CLEAN_SITE' (HTTP $HTTP_CODE). Copy the exact Site ID from Netlify Site configuration > General > Site details."
-            cat /tmp/netlify_site_check.json || true
-            exit 1
+            echo "::warning::Could not verify Netlify site '$CLEAN_SITE' (HTTP $HTTP_CODE). GitHub Pages remains live."
+            {
+              echo "### ⚠️ Netlify Deploy: Skipped (Site lookup HTTP $HTTP_CODE)"
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
           fi
 
-          RESOLVED_SITE_ID=$(node -e "const d=JSON.parse(require('fs').readFileSync('/tmp/netlify_site_check.json','utf8')); console.log(d.id || '');")
+          RESOLVED_SITE_ID=$(node -e "const d=JSON.parse(require('fs').readFileSync('/tmp/netlify_site_check.json','utf8')); console.log(d.id || '');" || true)
           if [ -z "$RESOLVED_SITE_ID" ]; then
             RESOLVED_SITE_ID="$CLEAN_SITE"
           fi
 
-          echo "::add-mask::$CLEAN_TOKEN"
-          echo "CLEAN_NETLIFY_AUTH_TOKEN=$CLEAN_TOKEN" >> "$GITHUB_ENV"
-          echo "CLEAN_NETLIFY_SITE_ID=$RESOLVED_SITE_ID" >> "$GITHUB_ENV"
-          echo "Verified Netlify site connection successfully (Site ID: $RESOLVED_SITE_ID)."
-
-      - name: Auto Deploy Pre-built Output to Netlify (--no-build)
-        env:
-          NETLIFY_AUTH_TOKEN: ${{ env.CLEAN_NETLIFY_AUTH_TOKEN }}
-          NETLIFY_SITE_ID: ${{ env.CLEAN_NETLIFY_SITE_ID }}
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-          CURRENT_BRANCH: ${{ github.ref_name }}
-        run: |
+          set +e
           if [ "$CURRENT_BRANCH" = "$DEFAULT_BRANCH" ] || [ "$CURRENT_BRANCH" = "main" ] || [ "$CURRENT_BRANCH" = "master" ]; then
-            echo "Deploying production build ($PUBLISH_DIR) from '$CURRENT_BRANCH' to Netlify..."
             npx --yes netlify-cli@latest deploy \
               --no-build \
               --dir="$PUBLISH_DIR" \
-              --site="$NETLIFY_SITE_ID" \
-              --auth="$NETLIFY_AUTH_TOKEN" \
+              --site="$RESOLVED_SITE_ID" \
+              --auth="$CLEAN_TOKEN" \
               --prod \
-              --message="Auto GitHub Actions Production (${{ github.sha }})"
+              --message="Auto GitHub Actions Production (${{ github.sha }})" 2>&1 | tee /tmp/netlify_deploy.log
           else
-            echo "Deploying preview build ($PUBLISH_DIR) from '$CURRENT_BRANCH' to Netlify..."
             npx --yes netlify-cli@latest deploy \
               --no-build \
               --dir="$PUBLISH_DIR" \
-              --site="$NETLIFY_SITE_ID" \
-              --auth="$NETLIFY_AUTH_TOKEN" \
-              --message="Auto GitHub Actions Preview (${{ github.sha }})"
+              --site="$RESOLVED_SITE_ID" \
+              --auth="$CLEAN_TOKEN" \
+              --message="Auto GitHub Actions Preview (${{ github.sha }})" 2>&1 | tee /tmp/netlify_deploy.log
+          fi
+          DEPLOY_STATUS=${PIPESTATUS[0]}
+          set -e
+
+          if [ "$DEPLOY_STATUS" -eq 0 ]; then
+            echo "✅ Netlify deployed successfully!"
+            {
+              echo "### ✅ Netlify Deploy: Success"
+              echo "- Site ID: \`$RESOLVED_SITE_ID\`"
+            } >> "$GITHUB_STEP_SUMMARY"
+          elif grep -qiE "credit usage exceeded|credits are added|402|403|Forbidden" /tmp/netlify_deploy.log; then
+            echo "::warning::Netlify monthly credits are currently exhausted (403). GitHub Pages is LIVE! Next push after Netlify credits renew will auto-deploy to Netlify."
+            {
+              echo "### ⏳ Netlify Deploy: Waiting for Monthly Credit Renewal (HTTP 403)"
+              echo "- Netlify temporarily blocked deploys due to monthly account credit usage."
+              echo "- GitHub Pages is **LIVE** right now, and future pushes will automatically deploy to Netlify once credits renew."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          else
+            echo "::warning::Netlify deploy returned exit code $DEPLOY_STATUS. Keeping workflow green since GitHub Pages is live."
+            {
+              echo "### ⚠️ Netlify Deploy: Failed (exit code $DEPLOY_STATUS)"
+              echo "- GitHub Pages is live. Check Netlify log details above."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
           fi
