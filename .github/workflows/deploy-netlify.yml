@@ -1,0 +1,107 @@
+name: Auto Build & Deploy to Netlify
+
+on:
+  push:
+    branches:
+      - '**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: netlify-auto-deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build_and_deploy:
+    name: Auto Build on GitHub & Deploy to Netlify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Dependencies (Universal Lockfile Auto-Detect)
+        run: |
+          if [ -f "package-lock.json" ]; then
+            echo "Detected package-lock.json -> running npm ci"
+            npm ci --no-audit --no-fund
+          elif [ -f "pnpm-lock.yaml" ]; then
+            echo "Detected pnpm-lock.yaml -> running pnpm install"
+            corepack enable
+            pnpm install --frozen-lockfile
+          elif [ -f "yarn.lock" ]; then
+            echo "Detected yarn.lock -> running yarn install"
+            corepack enable
+            yarn install --frozen-lockfile
+          else
+            echo "No npm/yarn/pnpm lockfile found -> running npm install"
+            npm install --no-audit --no-fund
+          fi
+
+      - name: TypeScript Type Check
+        run: |
+          if [ -f "tsconfig.json" ]; then
+            npx tsc --noEmit
+          else
+            echo "No tsconfig.json found, skipping type check."
+          fi
+
+      - name: Build Production Bundle (Static dist/)
+        run: |
+          if grep -q '"vite"' package.json; then
+            echo "Building Vite frontend bundle into dist/..."
+            npx vite build
+          else
+            echo "Running npm run build..."
+            npm run build
+          fi
+
+          if [ ! -f "dist/_redirects" ]; then
+            echo "/*    /index.html   200" > dist/_redirects
+          fi
+
+          if [ ! -f "dist/index.html" ]; then
+            echo "::error::Build completed but dist/index.html was not generated."
+            exit 1
+          fi
+
+      - name: Verify Netlify Secrets
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        run: |
+          if [ -z "$NETLIFY_AUTH_TOKEN" ]; then
+            echo "::error::Missing GitHub Secret: NETLIFY_AUTH_TOKEN."
+            exit 1
+          fi
+          if [ -z "$NETLIFY_SITE_ID" ]; then
+            echo "::error::Missing GitHub Secret: NETLIFY_SITE_ID."
+            exit 1
+          fi
+
+      - name: Auto Deploy Pre-built dist/ to Netlify
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          CURRENT_BRANCH: ${{ github.ref_name }}
+        run: |
+          if [ "$CURRENT_BRANCH" = "$DEFAULT_BRANCH" ] || [ "$CURRENT_BRANCH" = "main" ] || [ "$CURRENT_BRANCH" = "master" ]; then
+            echo "Auto-deploying production build from branch '$CURRENT_BRANCH' to Netlify..."
+            npx --yes netlify-cli@latest deploy \
+              --dir=dist \
+              --prod \
+              --message="Auto GitHub Actions Production (${{ github.sha }})"
+          else
+            echo "Auto-deploying preview build from branch '$CURRENT_BRANCH' to Netlify..."
+            npx --yes netlify-cli@latest deploy \
+              --dir=dist \
+              --message="Auto GitHub Actions Preview (${{ github.sha }})"
+          fi
