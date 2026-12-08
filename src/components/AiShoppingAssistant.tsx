@@ -23,6 +23,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Product, StoreConfig } from '../types';
 import { AiShoppingService, ChatMessage } from '../services/aiService';
 import { soundFx } from '../services/soundFx';
+import { categoryToSlug } from '../utils/categoryConfig';
 
 interface AiShoppingAssistantProps {
   products: Product[];
@@ -31,6 +32,7 @@ interface AiShoppingAssistantProps {
   onAddToCart: (product: Product, size?: string) => void;
   onOpenOrderTracking?: () => void;
   onOpenSizeGuide?: () => void;
+  onNavigateCategory?: (slug: string) => void;
   isOpenExternal?: boolean;
   onCloseExternal?: () => void;
 }
@@ -42,6 +44,7 @@ export const AiShoppingAssistant: React.FC<AiShoppingAssistantProps> = ({
   onAddToCart,
   onOpenOrderTracking,
   onOpenSizeGuide,
+  onNavigateCategory,
   isOpenExternal,
   onCloseExternal,
 }) => {
@@ -61,11 +64,11 @@ export const AiShoppingAssistant: React.FC<AiShoppingAssistantProps> = ({
     {
       id: 'welcome-1',
       sender: 'ai',
-      text: `আসসালামু আলাইকুম! ${brandName}-এর স্মার্ট এআই শপিং অ্যাসিস্ট্যান্টে আপনাকে স্বাগতম। 🛍️✨\n\nআমাদের স্টোরের পাঞ্জাবি, শাড়ি, থ্রি-পিস, কিংবা যেকোনো পণ্য, সঠিক সাইজ, দাম, স্টক ও ক্যাশ অন ডেলিভারি সম্পর্কে যা জানতে চান নিচে লিখে জানান!`,
+      text: `হ্যালো! ${brandName}-এ স্বাগতম! 😊\n\nপাঞ্জাবি, শাড়ি, থ্রি-পিস, জুতা বা যেকোনো পণ্য খুঁজতে চান? শুধু লিখে জানান—আমি সাথে সাথে দেখিয়ে দিচ্ছি, আর ছবির ওপর ট্যাপ করলেই পুরো পেজ ও বিস্তারিত দেখতে পাবেন!`,
       timestamp: new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' }),
       actionPills: [
-        { label: '👑 সেরা পাঞ্জাবি কালেকশন', action: 'show_panjabi' },
-        { label: '🥻 আকর্ষণীয় শাড়ি', action: 'show_saree' },
+        { label: '👑 পাঞ্জাবি পেজ', action: 'open_cat_panjabi' },
+        { label: '🥻 শাড়ি পেজ', action: 'open_cat_saree' },
         { label: '🚚 ডেলিভারি চার্জ কত?', action: 'ask_delivery' },
         { label: '🛡️ ক্যাশ অন ডেলিভারির নিয়ম', action: 'ask_cod' },
       ],
@@ -145,7 +148,7 @@ export const AiShoppingAssistant: React.FC<AiShoppingAssistantProps> = ({
       const fallbackMsg: ChatMessage = {
         id: `ai-err-${Date.now()}`,
         sender: 'ai',
-        text: `আসসালামু আলাইকুম! ${brandName}-এর সকল পণ্যে সারা দেশে ক্যাশ অন ডেলিভারি এবং ৭ দিনের সহজ সাইজ এক্সচেঞ্জ সুবিধা রয়েছে। কোন পণ্যটি সম্পর্কে জানতে চান লিখে জানান!`,
+        text: `${brandName}-এর সকল পণ্যে সারা দেশে ক্যাশ অন ডেলিভারি এবং ৭ দিনের সহজ সাইজ এক্সচেঞ্জ সুবিধা রয়েছে। কোন পণ্যটি সম্পর্কে জানতে চান লিখে জানান!`,
         timestamp: new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' }),
       };
       setMessages((prev) => [...prev, fallbackMsg]);
@@ -156,6 +159,13 @@ export const AiShoppingAssistant: React.FC<AiShoppingAssistantProps> = ({
   };
 
   const handleActionPillClick = (action: string, label: string) => {
+    if (action.startsWith('open_cat_') && onNavigateCategory) {
+      const slug = action.replace('open_cat_', '');
+      onNavigateCategory(slug);
+      setIsOpen(false);
+      onCloseExternal?.();
+      return;
+    }
     if (action === 'open_tracking' && onOpenOrderTracking) {
       onOpenOrderTracking();
       return;
@@ -164,7 +174,7 @@ export const AiShoppingAssistant: React.FC<AiShoppingAssistantProps> = ({
       onOpenSizeGuide();
       return;
     }
-    handleSendMessage(label.replace(/[👑🥻👗✨🚚🛡️💬📏📦]/g, '').trim());
+    handleSendMessage(label.replace(/[👑🥻👗✨🚚🛡️💬📏📦📂🔥⭐🛍️]/g, '').trim());
   };
 
   const handleAddToCartWithFeedback = (product: Product) => {
@@ -174,14 +184,34 @@ export const AiShoppingAssistant: React.FC<AiShoppingAssistantProps> = ({
     setTimeout(() => setAddedProductId(null), 2000);
   };
 
+  const handleInspectProduct = (product: Product) => {
+    soundFx.playScanBlip();
+    if (onNavigateCategory && product.category) {
+      onNavigateCategory(categoryToSlug(product.category));
+    }
+    onQuickViewProduct(product);
+    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+      setIsOpen(false);
+      onCloseExternal?.();
+    } else {
+      setIsFullScreen(false);
+      setIsMinimized(true);
+    }
+  };
+
   const handleResetChat = () => {
     soundFx.playStartup();
     setMessages([
       {
         id: `welcome-${Date.now()}`,
         sender: 'ai',
-        text: `আসসালামু আলাইকুম! নতুন চ্যাট শুরু হয়েছে। ${brandName}-এর কালেকশন, অর্ডার ও সাইজ সংক্রান্ত যে কোনো প্রশ্ন লিখে জানান।`,
+        text: `নতুন চ্যাট শুরু হয়েছে! 😊 ${brandName}-এর যেকোনো পণ্য, সাইজ, বাজেট বা ডেলিভারি সংক্রান্ত প্রশ্ন লিখে জানান।`,
         timestamp: new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' }),
+        actionPills: [
+          { label: '👑 পাঞ্জাবি পেজ', action: 'open_cat_panjabi' },
+          { label: '🥻 শাড়ি পেজ', action: 'open_cat_saree' },
+          { label: '🔥 আজকের ডিল', action: 'open_cat_deals' },
+        ],
       },
     ]);
     setDisplayProducts(products.slice(0, 4));
@@ -375,33 +405,57 @@ export const AiShoppingAssistant: React.FC<AiShoppingAssistantProps> = ({
                         )}
                       </div>
 
-                      {/* Matched Products Card inside message if applicable */}
+                      {/* Matched Products Card inside message — tap anywhere to open product page & details */}
                       {msg.matchedProducts && msg.matchedProducts.length > 0 && (
                         <div className="w-full mt-2 grid grid-cols-2 gap-2">
-                          {msg.matchedProducts.slice(0, 2).map((p) => {
+                          {msg.matchedProducts.slice(0, 4).map((p) => {
                             const isJustAdded = addedProductId === p.id;
                             return (
                               <div
                                 key={p.id}
-                                className="bg-neutral-900 border border-neutral-800 rounded-xl p-2 flex flex-col justify-between"
+                                role="button"
+                                tabIndex={0}
+                                onClick={() => handleInspectProduct(p)}
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter' || e.key === ' ') {
+                                    e.preventDefault();
+                                    handleInspectProduct(p);
+                                  }
+                                }}
+                                className="bg-neutral-900 hover:bg-neutral-800/90 border border-neutral-800 hover:border-amber-400/60 rounded-xl p-2 flex flex-col justify-between cursor-pointer group transition-all text-left"
+                                title="ট্যাপ করে প্রোডাক্ট পেজ ও বিস্তারিত দেখুন"
                               >
-                                <div className="aspect-[4/3] bg-neutral-950 rounded-lg overflow-hidden mb-1.5">
-                                  <img src={p.image} alt={p.title} className="w-full h-full object-cover" />
+                                <div className="relative aspect-[4/3] bg-neutral-950 rounded-lg overflow-hidden mb-1.5">
+                                  <img
+                                    src={p.image}
+                                    alt={p.title}
+                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                  />
+                                  <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/75 text-amber-300 text-[9px] font-bold flex items-center gap-0.5">
+                                    <Eye className="w-2.5 h-2.5" />
+                                    <span>বিস্তারিত</span>
+                                  </span>
                                 </div>
-                                <h5 className="font-bold text-neutral-100 text-[11px] line-clamp-1">{p.title}</h5>
-                                <div className="flex items-center justify-between mt-1 text-[11px]">
+                                <h5 className="font-bold text-neutral-100 group-hover:text-amber-300 text-[11px] line-clamp-1 transition-colors">
+                                  {p.title}
+                                </h5>
+                                <div className="flex items-center justify-between mt-1.5 text-[11px] gap-1">
                                   <span className="font-bold text-[#febd69]">
-                                    {config.currencySymbol || '৳'}{p.price}
+                                    {config.currencySymbol || '৳'}{p.price.toLocaleString('en-BD')}
                                   </span>
                                   <button
-                                    onClick={() => handleAddToCartWithFeedback(p)}
-                                    className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handleAddToCartWithFeedback(p);
+                                    }}
+                                    className={`px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer ${
                                       isJustAdded
                                         ? 'bg-emerald-600 text-white'
                                         : 'bg-amber-400 text-neutral-950 hover:bg-amber-300'
                                     }`}
                                   >
-                                    {isJustAdded ? 'যুক্ত হয়েছে' : 'কার্ট'}
+                                    {isJustAdded ? 'যুক্ত' : 'কার্ট'}
                                   </button>
                                 </div>
                               </div>

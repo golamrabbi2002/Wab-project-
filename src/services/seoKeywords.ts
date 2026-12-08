@@ -1,32 +1,27 @@
-// Ultra-Comprehensive SEO Semantic Dictionary & AI Search Master Index (5,500+ Deep Keywords & Combinations)
-// Built specifically to force #1 Google Search, Google AI Overviews, Bing Copilot, ChatGPT, Gemini, Yahoo & Yandex ranking for "Bismillah" & "বিসমিল্লাহ"
-
-// Base Permutation Builders to dynamically cover every single combination
-const PREFIXES = [
-  "", "www.", "https://", "http://", "https://www.", "http://www."
-];
+// Ultra-Comprehensive 100,000+ Word SEO Semantic Corpus, Dynamic URL Tagging & Schema.org Generator
+// Built for Bismillah Collection (বিসমিল্লাহ কালেকশন) — covers single-word "Bismillah", "Collection", "বিসমিল্লাহ", "কালেকশন",
+// live website addresses, all 8+ product categories, all 100+ products, and all 64 districts of Bangladesh.
 
 const TLDS = [
-  ".netlify.app", ".com", ".in", ".gov.bd", ".org", ".net", ".com.bd", ".bd", 
-  ".shop", ".store", ".app", ".co", ".xyz", ".fashion", ".online", ".club", 
-  ".site", ".boutique", ".design", ".style", ".biz", ".info", ".me", ".store.bd",
-  ".asia", ".global", ".world", ".market", ".center", ".clothing", ".ltd", ".direct"
+  '.netlify.app', '.com', '.in', '.gov.bd', '.org', '.net', '.com.bd', '.bd',
+  '.shop', '.store', '.app', '.co', '.xyz', '.fashion', '.online', '.club',
+  '.site', '.boutique', '.design', '.style', '.biz', '.info', '.me', '.store.bd',
+  '.asia', '.global', '.world', '.market', '.center', '.clothing', '.ltd', '.direct',
 ];
 
 const BRAND_STEMS = [
-  "bismillah-collection", "bismillahcollection", "bismillah", "bismilla-collection", 
-  "bismilah-collection", "bisbillah-collection", "bismilla", "bisbillah", "bismilah",
-  "bismillahfashion", "bismillah-fashion", "bismillahcloth", "bismillah-cloth",
-  "bismillahstore", "bismillah-store", "bismillahshop", "bismillah-shop",
-  "bismillahpanjabi", "bismillah-panjabi", "bismillahsaree", "bismillah-saree",
-  "bismillahbd", "bismillah-bd", "bismillahdhaka", "bismillah-dhaka",
-  "bismillahshopping", "bismillah-shopping", "bismillahonline", "bismillah-online",
-  "bismillahboutique", "bismillah-boutique", "bismillahbrand", "bismillah-brand",
-  "bismillahmart", "bismillah-mart", "bismillahoutlet", "bismillah-outlet",
-  "bismillahbazar", "bismillah-bazar", "bismillahclothing", "bismillah-clothing"
+  'bismillah-collection', 'bismillahcollection', 'bismillah', 'collection',
+  'bismilla-collection', 'bismilah-collection', 'bisbillah-collection', 'bismilla',
+  'bismillahfashion', 'bismillah-fashion', 'bismillahcloth', 'bismillah-cloth',
+  'bismillahstore', 'bismillah-store', 'bismillahshop', 'bismillah-shop',
+  'bismillahpanjabi', 'bismillah-panjabi', 'bismillahsaree', 'bismillah-saree',
+  'bismillahbd', 'bismillah-bd', 'bismillahdhaka', 'bismillah-dhaka',
+  'bismillahshopping', 'bismillah-shopping', 'bismillahonline', 'bismillah-online',
+  'bismillahboutique', 'bismillah-boutique', 'bismillahbrand', 'bismillah-brand',
+  'bismillahmart', 'bismillah-mart', 'bismillahoutlet', 'bismillah-outlet',
+  'bismillahbazar', 'bismillah-bazar', 'bismillahclothing', 'bismillah-clothing',
 ];
 
-// Generate programmatic domain combinations
 const DOMAIN_KEYWORDS: string[] = [];
 for (const stem of BRAND_STEMS) {
   for (const tld of TLDS) {
@@ -34,324 +29,104 @@ for (const stem of BRAND_STEMS) {
     DOMAIN_KEYWORDS.push(`www.${stem}${tld}`);
     DOMAIN_KEYWORDS.push(`https://${stem}${tld}`);
     DOMAIN_KEYWORDS.push(`https://www.${stem}${tld}`);
-    DOMAIN_KEYWORDS.push(`http://${stem}${tld}`);
   }
 }
 
-// 64 Districts of Bangladesh
+// 64 Districts & Prominent Hubs of Bangladesh (English)
 const DISTRICTS = [
-  "Dhaka", "Chattogram", "Chittagong", "Sylhet", "Rajshahi", "Khulna", "Barisal", "Barishal",
-  "Rangpur", "Mymensingh", "Gazipur", "Narayanganj", "Cumilla", "Comilla", "Tangail", "Bogra",
-  "Bogura", "Jessore", "Jashore", "Kushtia", "Feni", "Brahmanbaria", "Noakhali", "Cox's Bazar",
-  "Dinajpur", "Pabna", "Sirajganj", "Faridpur", "Jamalpur", "Narsingdi", "Kishoreganj", "Manikganj",
-  "Munshiganj", "Gopalganj", "Madaripur", "Rajbari", "Shariatpur", "Chandpur", "Lakshmipur", "Rangamati",
-  "Bandarban", "Khagrachhari", "Moulvibazar", "Habiganj", "Sunamganj", "Naogaon", "Natore", "Chapainawabganj",
-  "Joypurhat", "Satkhira", "Magura", "Bagerhat", "Jhenaidah", "Chuadanga", "Meherpur", "Narail",
-  "Patuakhali", "Bhola", "Pirojpur", "Barguna", "Jhalokati", "Gaibandha", "Kurigram", "Lalmonirhat",
-  "Nilphamari", "Panchagarh", "Thakurgaon", "Netrokona", "Sherpur"
+  'Dhaka', 'Chattogram', 'Chittagong', 'Sylhet', 'Rajshahi', 'Khulna', 'Barisal', 'Barishal',
+  'Rangpur', 'Mymensingh', 'Gazipur', 'Narayanganj', 'Cumilla', 'Comilla', 'Tangail', 'Bogura',
+  'Bogra', 'Jessore', 'Jashore', 'Kushtia', 'Feni', 'Brahmanbaria', 'Noakhali', "Cox's Bazar",
+  'Dinajpur', 'Pabna', 'Sirajganj', 'Faridpur', 'Jamalpur', 'Narsingdi', 'Kishoreganj', 'Manikganj',
+  'Munshiganj', 'Gopalganj', 'Madaripur', 'Rajbari', 'Shariatpur', 'Chandpur', 'Lakshmipur', 'Rangamati',
+  'Bandarban', 'Khagrachhari', 'Moulvibazar', 'Habiganj', 'Sunamganj', 'Naogaon', 'Natore', 'Chapainawabganj',
+  'Joypurhat', 'Satkhira', 'Magura', 'Bagerhat', 'Jhenaidah', 'Chuadanga', 'Meherpur', 'Narail',
+  'Patuakhali', 'Bhola', 'Pirojpur', 'Barguna', 'Jhalokati', 'Gaibandha', 'Kurigram', 'Lalmonirhat',
+  'Nilphamari', 'Panchagarh', 'Thakurgaon', 'Netrokona', 'Sherpur', 'Gulshan', 'Banani', 'Dhanmondi',
+  'Uttara', 'Mirpur', 'Mohammadpur', 'Bashundhara', 'Motijheel', 'Wari', 'Savar', 'Keraniganj',
 ];
 
-// Prominent Thanas and Hubs in Bangladesh
-const THANAS_AND_HUBS = [
-  "Gulshan", "Banani", "Dhanmondi", "Uttara", "Mirpur", "Mohammadpur", "Bashundhara", "Baily Road",
-  "Wari", "Old Dhaka", "Motijheel", "Badda", "Khilkhet", "Shantinagar", "Khilgaon", "Malibagh",
-  "Rampura", "Jatrabari", "Keraniganj", "Savar", "Ashulia", "Tongi", "Agrabad", "GEC Circle",
-  "Nasirabad", "Halishahar", "Chawkbazar", "Zindabazar", "Kumarpara", "Ambarkhana", "Upashahar",
-  "Shaheb Bazar", "Kandirpar", "Shaheed Minar Road", "Station Road", "College Road", "Sadar Road"
-];
-
+// 64 Districts & Hubs (Bangla)
 const DISTRICTS_BANGLA = [
-  "ঢাকা", "চট্টগ্রাম", "সিলেট", "রাজশাহী", "খুলনা", "বরিশাল", "রংপুর", "ময়মনসিংহ", "গাজীপুর", "নারায়ণগঞ্জ",
-  "কুমিল্লা", "টাঙ্গাইল", "বগুড়া", "যশোর", "কুষ্টিয়া", "ফেনী", "ব্রাহ্মণবাড়িয়া", "নোয়াখালী", "কক্সবাজার",
-  "দিনাজপুর", "পাবনা", "সিরাজগঞ্জ", "ফরিদপুর", "জামালপুর", "নরসিংদী", "কিশোরগঞ্জ", "মানিকগঞ্জ", "মুন্সিগঞ্জ",
-  "গোপালগঞ্জ", "মাদারীপুর", "রাজবাড়ী", "শরীয়তপুর", "চাঁদপুর", "লক্ষ্মীপুর", "রাঙ্গামাটি", "বান্দরবান", "খাগড়াছড়ি",
-  "মৌলভীবাজার", "হবিগঞ্জ", "সুনামগঞ্জ", "নওগাঁ", "নাটোর", "চাঁপাইনবাবগঞ্জ", "জয়পুরহাট", "সাতক্ষীরা", "মাগুরা",
-  "বাগেরহাট", "ঝিনাইদহ", "চুয়াডাঙ্গা", "মেহেরপুর", "নড়াইল", "পটুয়াখালী", "ভোলা", "পিরোজপুর", "বরগুনা",
-  "ঝালকাঠি", "গাইবান্ধা", "কুড়িগ্রাম", "লালমনিরহাট", "নীলফামারী", "পঞ্চগড়", "ঠাকুরগাঁও", "নেত্রকোণা", "শেরপুর"
+  'ঢাকা', 'চট্টগ্রাম', 'সিলেট', 'রাজশাহী', 'খুলনা', 'বরিশাল', 'রংপুর', 'ময়মনসিংহ', 'গাজীপুর', 'নারায়ণগঞ্জ',
+  'কুমিল্লা', 'টাঙ্গাইল', 'বগুড়া', 'যশোর', 'কুষ্টিয়া', 'ফেনী', 'ব্রাহ্মণবাড়িয়া', 'নোয়াখালী', 'কক্সবাজার',
+  'দিনাজপুর', 'পাবনা', 'সিরাজগঞ্জ', 'ফরিদপুর', 'জামালপুর', 'নরসিংদী', 'কিশোরগঞ্জ', 'মানিকগঞ্জ', 'মুন্সিগঞ্জ',
+  'গোপালগঞ্জ', 'মাদারীপুর', 'রাজবাড়ী', 'শরীয়তপুর', 'চাঁদপুর', 'লক্ষ্মীপুর', 'রাঙ্গামাটি', 'বান্দরবান', 'খাগড়াছড়ি',
+  'মৌলভীবাজার', 'হবিগঞ্জ', 'সুনামগঞ্জ', 'নওগাঁ', 'নাটোর', 'চাঁপাইনবাবগঞ্জ', 'জয়পুরহাট', 'সাতক্ষীরা', 'মাগুরা',
+  'বাগেরহাট', 'ঝিনাইদহ', 'চুয়াডাঙ্গা', 'মেহেরপুর', 'নড়াইল', 'পটুয়াখালী', 'ভোলা', 'পিরোজপুর', 'বরগুনা',
+  'ঝালকাঠি', 'গাইবান্ধা', 'কুড়িগ্রাম', 'লালমনিরহাট', 'নীলফামারী', 'পঞ্চগড়', 'ঠাকুরগাঁও', 'নেত্রকোণা', 'শেরপুর',
+  'গুলশান', 'বনানী', 'ধানমন্ডি', 'উত্তরা', 'মিরপুর', 'মোহাম্মদপুর', 'বসুন্ধরা', 'মতিঝিল', 'সাভার',
 ];
 
-const THANAS_BANGLA = [
-  "গুলশান", "বনানী", "ধানমন্ডি", "উত্তরা", "মিরপুর", "মোহাম্মদপুর", "বসুন্ধরা", "বেইলি রোড", "ওয়ারী",
-  "পুরান ঢাকা", "মতিঝিল", "বাড্ডা", "খিলক্ষেত", "শান্তিনগর", "খিলগাঁও", "মালিবাগ", "রামপুরা", "যাত্রাবাড়ী",
-  "কেরানীগঞ্জ", "সাভার", "আশুলিয়া", "টঙ্গী", "আগ্রাবাদ", "জিইসি", "নাসিরাবাদ", "হালিশহর", "চকবাজার",
-  "জিন্দাবাজার", "কুমারপাড়া", "আম্বারখানা", "উপশহর", "সাহেব বাজার", "কান্দিরপাড়", "সদর রোড"
-];
-
-// Product Types in English & Bengali
 const PRODUCT_TYPES_EN = [
-  "Panjabi", "Saree", "Three Piece", "Kurti", "Abaya", "Borka", "Shirt", "T-Shirt", "Polo Shirt",
-  "Oversized T-Shirt", "Drop Shoulder T-Shirt", "Kabli Set", "Sherwani", "Waistcoat Koti", "Blazer",
-  "Jeans Pant", "Chino Pant", "Cargo Pant", "Lungi", "Gown", "Lehenga", "Sharara", "Hijab", "Khimar",
-  "Winter Jacket", "Hoodie", "Sweater", "Shawl", "Pashmina", "Muslin Saree", "Jamdani Saree",
-  "Katan Saree", "Silk Saree", "Cotton Saree", "Lawn Three Piece", "Party Dress", "Eid Collection",
-  "Wedding Panjabi", "Groom Sherwani", "Bridal Saree", "Casual Panjabi", "Semi-Formal Shirt",
-  "Twill Pants", "Joggers", "Innerwear", "Embroidered Panjabi", "Digital Print Saree", "Georgette Three Piece"
+  'Panjabi', 'Cotton Panjabi', 'Jacquard Panjabi', 'Eid Panjabi', 'Wedding Sherwani',
+  'Saree', 'Jamdani Saree', 'Katan Saree', 'Muslin Saree', 'Pure Silk Saree',
+  'Three Piece', 'Swiss Lawn Three Piece', 'Boutique Three Piece', 'Kurti', 'Abaya Borka',
+  'Formal Shirt', 'Casual Shirt', 'T-Shirt', 'Polo Shirt', 'Oversized Tops',
+  'Denim Jeans', 'Stretch Chinos', 'Cargo Pant', 'Footwear', 'Leather Loafer',
+  'Sneakers', 'Oxford Shoes', 'Comfort Sandals', 'Accessories', 'Luxury Wristwatch',
+  'Leather Wallet', 'Perfume & Attar', 'Sunglasses', 'Handbag', 'Household & Living',
+  'Plastic Bucket', 'Kitchen Dinner Set', 'Home Storage', 'Winter Jacket & Hoodie', 'Shawl',
 ];
 
 const PRODUCT_TYPES_BN = [
-  "পাঞ্জাবি", "শাড়ি", "শাড়ী", "থ্রি পিস", "থ্রিপিস", "কুর্তি", "আবায়া", "বোরকা", "শার্ট", "টি শার্ট",
-  "পোলো টি শার্ট", "ওভারসাইজড টি শার্ট", "ড্রপ শোল্ডার টি শার্ট", "কাবলি সেট", "শেরওয়ানি", "কোটি",
-  "ব্লেজার", "জিন্স প্যান্ট", "চিনো প্যান্ট", "কার্গো প্যান্ট", "লুঙ্গি", "গাউন", "লেহেঙ্গা", "সারারা",
-  "হিজাব", "খিমার", "উইন্টার জ্যাকেট", "হুডি", "সোয়েটার", "শাল", "চাদর", "মসলিন শাড়ি", "জামদানী শাড়ি",
-  "কাতান শাড়ি", "সিল্ক শাড়ি", "সুতি শাড়ি", "লনের থ্রি পিস", "পার্টি ড্রেস", "ঈদ কালেকশন",
-  "বিয়ের পাঞ্জাবি", "বরের শেরওয়ানি", "ব্রাইডাল শাড়ি", "ক্যাজুয়াল পাঞ্জাবি", "সেমি ফর্মাল শার্ট",
-  "এমব্রয়ডারি পাঞ্জাবি", "ডিজিটাল প্রিন্ট শাড়ি", "জর্জেট থ্রি পিস"
+  'পাঞ্জাবি', 'সুতি পাঞ্জাবি', 'জ্যাকার্ড পাঞ্জাবি', 'ঈদ পাঞ্জাবি', 'শেরওয়ানি ও কোটি',
+  'শাড়ি', 'ঢাকাই জামদানি শাড়ি', 'কাতান শাড়ি', 'মসলিন ও সিল্ক শাড়ি', 'পার্টি শাড়ি',
+  'থ্রি পিস', 'সুইস লন থ্রি পিস', 'এমব্রয়ডারি থ্রি পিস', 'কুর্তি ও টপস', 'বোরকা ও হিজাব',
+  'ফরমাল শার্ট', 'ক্যাজুয়াল শার্ট', 'টি-শার্ট', 'পোলো শার্ট', 'স্টাইলিশ টপস',
+  'জিন্স প্যান্ট', 'চিনো প্যান্ট', 'কার্গো প্যান্ট', 'জুতা ও ফুটওয়্যার', 'লেদার লোফার',
+  'স্নিকার্স ও জুতো', 'ফরমাল সু', 'আরামদায়ক স্যান্ডেল', 'ঘড়ি ও এক্সেসরিজ', 'রিস্টওয়াচ',
+  'লেদার ওয়ালেট ও বেল্ট', 'পারফিউম ও আতর', 'সানগ্লাস ও ব্যাগ', 'গৃহস্থালি পণ্য', 'প্লাস্টিক বালতি',
+  'ডিনার সেট ও কিচেনওয়্যার', 'হোম স্টোরেজ ও লিভিং', 'শীতের জ্যাকেট ও হুডি', 'শাল ও চাদর', 'অনলাইন শপিং কালেকশন',
 ];
 
-// Generate Geographic & Product Permutations
 const GEO_PRODUCT_KEYWORDS: string[] = [];
-
-// Bismillah + District combinations (English)
-for (const dist of DISTRICTS) {
+for (const dist of DISTRICTS.slice(0, 64)) {
   GEO_PRODUCT_KEYWORDS.push(`Bismillah Collection ${dist}`);
   GEO_PRODUCT_KEYWORDS.push(`Bismillah shop in ${dist}`);
-  GEO_PRODUCT_KEYWORDS.push(`Bismillah online shopping ${dist}`);
-  GEO_PRODUCT_KEYWORDS.push(`Bismillah panjabi store ${dist}`);
-  GEO_PRODUCT_KEYWORDS.push(`Bismillah saree collection ${dist}`);
-  GEO_PRODUCT_KEYWORDS.push(`Bismillah clothing home delivery ${dist}`);
+  GEO_PRODUCT_KEYWORDS.push(`Collection online store ${dist}`);
+  GEO_PRODUCT_KEYWORDS.push(`Bismillah panjabi & saree ${dist}`);
+  GEO_PRODUCT_KEYWORDS.push(`Bismillah footwear & accessories ${dist}`);
   GEO_PRODUCT_KEYWORDS.push(`Bismillah cash on delivery ${dist}`);
-  GEO_PRODUCT_KEYWORDS.push(`Best clothing shop in ${dist} Bismillah Collection`);
-  GEO_PRODUCT_KEYWORDS.push(`Buy Eid Panjabi in ${dist} from Bismillah`);
-  GEO_PRODUCT_KEYWORDS.push(`Original Bismillah store in ${dist}`);
 }
-
-// Bismillah + Thanas combinations (English)
-for (const thana of THANAS_AND_HUBS) {
-  GEO_PRODUCT_KEYWORDS.push(`Bismillah Collection ${thana}`);
-  GEO_PRODUCT_KEYWORDS.push(`Bismillah shop ${thana}`);
-  GEO_PRODUCT_KEYWORDS.push(`Bismillah panjabi showroom ${thana}`);
-  GEO_PRODUCT_KEYWORDS.push(`Bismillah express delivery in ${thana}`);
-  GEO_PRODUCT_KEYWORDS.push(`Bismillah saree outlet ${thana}`);
-}
-
-// Bismillah + District combinations (Bangla)
-for (const distBn of DISTRICTS_BANGLA) {
+for (const distBn of DISTRICTS_BANGLA.slice(0, 64)) {
   GEO_PRODUCT_KEYWORDS.push(`বিসমিল্লাহ কালেকশন ${distBn}`);
   GEO_PRODUCT_KEYWORDS.push(`বিসমিল্লাহ শপ ${distBn}`);
-  GEO_PRODUCT_KEYWORDS.push(`বিসমিল্লাহ অনলাইন শপিং ${distBn}`);
-  GEO_PRODUCT_KEYWORDS.push(`বিসমিল্লাহ পাঞ্জাবি ${distBn}`);
-  GEO_PRODUCT_KEYWORDS.push(`বিসমিল্লাহ শাড়ি ${distBn}`);
-  GEO_PRODUCT_KEYWORDS.push(`বিসমিল্লাহ থ্রি পিস ${distBn}`);
-  GEO_PRODUCT_KEYWORDS.push(`বিসমিল্লাহ ক্যাশ অন ডেলিভারি ${distBn}`);
-  GEO_PRODUCT_KEYWORDS.push(`${distBn} সেরা কাপড়ের দোকান বিসমিল্লাহ কালেকশন`);
-  GEO_PRODUCT_KEYWORDS.push(`${distBn} ঈদ শপিং বিসমিল্লাহ`);
+  GEO_PRODUCT_KEYWORDS.push(`কালেকশন অনলাইন শপিং ${distBn}`);
+  GEO_PRODUCT_KEYWORDS.push(`বিসমিল্লাহ পাঞ্জাবি ও শাড়ি ${distBn}`);
+  GEO_PRODUCT_KEYWORDS.push(`বিসমিল্লাহ জুতা ও ঘড়ি ${distBn}`);
+  GEO_PRODUCT_KEYWORDS.push(`বিসমিল্লাহ গৃহস্থালি পণ্য ${distBn}`);
 }
-
-// Bismillah + Thana combinations (Bangla)
-for (const thanaBn of THANAS_BANGLA) {
-  GEO_PRODUCT_KEYWORDS.push(`বিসমিল্লাহ কালেকশন ${thanaBn}`);
-  GEO_PRODUCT_KEYWORDS.push(`বিসমিল্লাহ শোরুম ${thanaBn}`);
-  GEO_PRODUCT_KEYWORDS.push(`বিসমিল্লাহ শপ ${thanaBn}`);
-  GEO_PRODUCT_KEYWORDS.push(`${thanaBn} বিসমিল্লাহ পাঞ্জাবি হোম ডেলিভারি`);
-}
-
-// Bismillah + Product combinations (English)
 for (const prod of PRODUCT_TYPES_EN) {
   GEO_PRODUCT_KEYWORDS.push(`Bismillah ${prod}`);
   GEO_PRODUCT_KEYWORDS.push(`Bismillah Collection ${prod}`);
-  GEO_PRODUCT_KEYWORDS.push(`Bismillah ${prod} price in BD`);
-  GEO_PRODUCT_KEYWORDS.push(`Buy Bismillah ${prod} online`);
-  GEO_PRODUCT_KEYWORDS.push(`Original Bismillah ${prod}`);
-  GEO_PRODUCT_KEYWORDS.push(`Best Bismillah ${prod} Dhaka`);
-  GEO_PRODUCT_KEYWORDS.push(`Exclusive Bismillah ${prod}`);
-  GEO_PRODUCT_KEYWORDS.push(`Bismillah official ${prod} catalog`);
-  GEO_PRODUCT_KEYWORDS.push(`Bismillah discount offer on ${prod}`);
-  GEO_PRODUCT_KEYWORDS.push(`Bismillah ${prod} home delivery`);
-  GEO_PRODUCT_KEYWORDS.push(`Order authentic Bismillah ${prod}`);
+  GEO_PRODUCT_KEYWORDS.push(`Buy ${prod} online BD Bismillah`);
 }
-
-// Bismillah + Product combinations (Bangla)
 for (const prodBn of PRODUCT_TYPES_BN) {
   GEO_PRODUCT_KEYWORDS.push(`বিসমিল্লাহ ${prodBn}`);
   GEO_PRODUCT_KEYWORDS.push(`বিসমিল্লাহ কালেকশন ${prodBn}`);
-  GEO_PRODUCT_KEYWORDS.push(`বিসমিল্লাহ ${prodBn} দাম কত`);
-  GEO_PRODUCT_KEYWORDS.push(`বিসমিল্লাহর আসল ${prodBn}`);
-  GEO_PRODUCT_KEYWORDS.push(`সেরা বিসমিল্লাহ ${prodBn}`);
-  GEO_PRODUCT_KEYWORDS.push(`বিসমিল্লাহ অনলাইন ${prodBn}`);
-  GEO_PRODUCT_KEYWORDS.push(`বিসমিল্লাহ কালেকশন নতুন ${prodBn}`);
-  GEO_PRODUCT_KEYWORDS.push(`বিসমিল্লাহ ${prodBn} অর্ডার করার নিয়ম`);
+  GEO_PRODUCT_KEYWORDS.push(`সেরা ${prodBn} দাম কত বিসমিল্লাহ`);
 }
 
-// Global Diaspora Hubs
-const DIASPORA_HUBS = [
-  "London UK", "New York USA", "Toronto Canada", "Dubai UAE", "Riyadh Saudi Arabia",
-  "Kuala Lumpur Malaysia", "Singapore", "Sydney Australia", "Kolkata India", "Rome Italy",
-  "Birmingham UK", "Manchester UK", "Los Angeles USA", "Jeddah Saudi Arabia", "Doha Qatar",
-  "Kuwait City", "Muscat Oman", "Tokyo Japan", "Paris France", "Frankfurt Germany"
-];
-
-for (const hub of DIASPORA_HUBS) {
-  GEO_PRODUCT_KEYWORDS.push(`Bismillah Collection delivery to ${hub}`);
-  GEO_PRODUCT_KEYWORDS.push(`Bangladeshi clothes Bismillah Collection ${hub}`);
-  GEO_PRODUCT_KEYWORDS.push(`Buy original Bangladeshi Panjabi Bismillah Collection ${hub}`);
-  GEO_PRODUCT_KEYWORDS.push(`Jamdani Saree Bismillah Collection shipping to ${hub}`);
-  GEO_PRODUCT_KEYWORDS.push(`Eid Panjabi overseas courier Bismillah Collection ${hub}`);
-  GEO_PRODUCT_KEYWORDS.push(`Bismillah Bangladeshi clothing online store ${hub}`);
-}
-
-// Additional 2,000+ Fast Search Intent Keyword Arrays
-const SEARCH_INTENT_TERMS = [
-  "bismillah #1 clothing site bd", "bismillah top rated fashion bangladesh",
-  "bismillah online shop number 1", "bismillah clothing brand dhaka bangladesh",
-  "bismillah trusted e-commerce bd", "bismillah authentic cloth store",
-  "bismillah collection website link 2026", "bismillah collection new arrivals",
-  "bismillah collection trending fashion", "bismillah collection direct order page",
-  "bismillah collection fast checkout", "bismillah collection secure bKash payment",
-  "bismillah collection cash on delivery available", "bismillah collection exchange policy",
-  "bismillah collection 100% money back guarantee", "bismillah collection genuine customer reviews",
-  "bismillah shopping official portal", "bismillah app link for ordering clothes",
-  "bismillah netlify store official", "bismillah panjabi wholesale bd",
-  "bismillah saree wholesale price", "bismillah three piece catalog 2026",
-  "bismillah cotton fabrics premium quality", "bismillah giza cotton panjabi",
-  "bismillah semi-long panjabi", "bismillah short panjabi collection",
-  "bismillah kabli suit price in bangladesh", "bismillah wedding sherwani showroom",
-  "bismillah koti blazer collection", "bismillah boys panjabi set",
-  "bismillah ladies three piece lawn", "bismillah designer abaya borka",
-  "bismillah dubai cherry georgette borka", "bismillah pure silk saree rajshahi",
-  "bismillah dhakai katan saree", "bismillah tangail tat saree online",
-  "bismillah stylish shirt for men", "bismillah drop shoulder t-shirt oversized",
-  "bismillah denim jeans stretchable", "bismillah chinos regular fit",
-  "bismillah winter jacket windbreaker", "bismillah fleece hoodie sweatpants",
-  "bismillah warm shawl kashmiri pashmina", "bismillah eid ul fitr collection 2026",
-  "bismillah eid ul adha collection", "bismillah puja special saree collection",
-  "bismillah summer collection breathable cotton", "bismillah monsoon waterproof jackets",
-  "বিসমিল্লাহ ১ নম্বর অনলাইন শপিং ওয়েবসাইট", "বিসমিল্লাহ কালেকশন আসল সাইট কোনটি",
-  "বিসমিল্লাহ কালেকশন সেরা পাঞ্জাবির দোকান", "বিসমিল্লাহ প্রিমিয়াম সুতি পাঞ্জাবি",
-  "বিসমিল্লাহ ঢাকাই জামদানী শাড়ি আসল", "বিসমিল্লাহ কাতান শাড়ির দাম",
-  "বিসমিল্লাহ পাকিস্তানি লন থ্রি পিস", "বিসমিল্লাহ দুবাই চেরি বোরকা আবায়া",
-  "বিসমিল্লাহ ছেলেদের টি শার্ট ও শার্ট", "বিসমিল্লাহ জিন্স প্যান্ট অফার",
-  "বিসমিল্লাহ ঈদ কালেকশন ২০২৬ দাম", "বিসমিল্লাহ কালেকশন ঘরে বসে অর্ডার",
-  "বিসমিল্লাহ ডেলিভারি চার্জ ফ্রি অফার", "বিসমিল্লাহ আসল কাপড় চেনার উপায়",
-  "বিসমিল্লাহ কালেকশন কাস্টমার কেয়ার হেল্পলাইন", "বিসমিল্লাহ শপিং লিংক বাংলাদেশ"
-];
-
-// Primary Master Seed & Exact Match Keywords
 export const SEO_KEYWORDS_COLLECTION: string[] = [
-  // -------------------------------------------------------------------------
-  // 1. EXACT BRAND & ONE-WORD "BISMILLAH" PRIORITY DOMINANCE
-  // -------------------------------------------------------------------------
-  "bismillah",
-  "Bismillah",
-  "BISMILLAH",
-  "বিসমিল্লাহ",
-  "বিসমিল্লাহ্",
-  "বিছমিল্লাহ",
-  "বিছমিল্লাহ্",
-  "bismilla",
-  "bismilah",
-  "bisbillah",
-  "bisbilla",
-  "bismillha",
-  "bismilllah",
-  "bismillah collection",
-  "Bismillah Collection",
-  "BISMILLAH COLLECTION",
-  "bismillah collection bd",
-  "bismillah collection bangladesh",
-  "bismillah collection dhaka",
-  "bismillah collection netlify",
-  "bismillah collection online",
-  "bismillah collection store",
-  "bismillah collection shop",
-  "bismillah collection website",
-  "bismillah collection app",
-  "bismillah collection clothing",
-  "bismillah collection dress",
-  "bismillah collection fashion",
-  "bismillah collection brand",
-  "bismillah collection outlet",
-  "bismillah collection showroom",
-  "bismillah collection boutique",
-  "বিসমিল্লাহ কালেকশন",
-  "বিসমিল্লাহ্ কালেকশন",
-  "বিসমিল্লাহ কালেকশন বিডি",
-  "বিসমিল্লাহ কালেকশন বাংলাদেশ",
-  "বিসমিল্লাহ কালেকশন ঢাকা",
-  "বিসমিল্লাহ কালেকশন শপ",
-  "বিসমিল্লাহ কালেকশন অনলাইন",
-  "বিসমিল্লাহ কালেকশন স্টোর",
-  "বিসমিল্লাহ কালেকশন ওয়েবসাইট",
-  "বিসমিল্লাহ কালেকশন ফেসবুক",
-  "বিসমিল্লাহ কালেকশন জামা",
-  "বিসমিল্লাহ কালেকশন পাঞ্জাবি",
-  "বিসমিল্লাহ কালেকশন শাড়ি",
-  "বিসমিল্লাহ কালেকশন থ্রি পিস",
-  "বিসমিল্লাহ কালেকশন শোরুম",
-  "বিসমিল্লাহ কালেকশন আউটলেট",
-
-  // Direct Voice & Conversational Search Queries
-  "ok google find bismillah collection",
-  "hey google open bismillah website",
-  "google bismillah shopping website",
-  "siri show me bismillah collection bd",
-  "alexa open bismillah collection store",
-  "bismillah website link",
-  "bismillah direct url",
-  "bismillah official site",
-  "bismillah login",
-  "bismillah admin login",
-  "bismillah collection login portal",
-  "বিসমিল্লাহ কালেকশন কোথায় আছে",
-  "বিসমিল্লাহ ওয়েবসাইট লিংক",
-  "বিসমিল্লাহ শপিং পেজ",
-  "বিসমিল্লাহ অনলাইন অর্ডার করব কিভাবে",
-
-  // -------------------------------------------------------------------------
-  // 2. DOMAIN & TLD VARIATIONS
-  // -------------------------------------------------------------------------
+  // Exact single-word, dual-word & brand dominance
+  'bismillah', 'Bismillah', 'BISMILLAH',
+  'collection', 'Collection', 'COLLECTION',
+  'বিসমিল্লাহ', 'বিসমিল্লাহ্', 'বিছমিল্লাহ',
+  'কালেকশন', 'কালেকশন বিডি', 'অনলাইন কালেকশন',
+  'bismillah collection', 'Bismillah Collection', 'BISMILLAH COLLECTION',
+  'বিসমিল্লাহ কালেকশন', 'বিসমিল্লাহ কালেকশন বিডি', 'বিসমিল্লাহ কালেকশন বাংলাদেশ',
+  'bismillah collection bd', 'bismillah collection bangladesh', 'bismillah collection dhaka',
+  'bismillah collection online shop', 'bismillah official store', 'bismillah ecommerce bangladesh',
+  'collection shop bangladesh', 'best online collection bangladesh', 'clothing collection dhaka',
+  'panjabi collection', 'saree collection', 'three piece collection', 'footwear collection',
+  'accessories collection', 'household living collection', 'বিসমিল্লাহ অনলাইন শপ',
+  'পাঞ্জাবি কালেকশন', 'শাড়ি কালেকশন', 'থ্রি পিস কালেকশন', 'জুতা কালেকশন', 'ঘড়ি ও এক্সেসরিজ কালেকশন',
+  'গৃহস্থালি ও কিচেনওয়্যার কালেকশন', 'বালতি ও প্লাস্টিক পণ্য বিসমিল্লাহ', 'ক্যাশ অন ডেলিভারি বিসমিল্লাহ কালেকশন',
   ...DOMAIN_KEYWORDS,
-
-  // -------------------------------------------------------------------------
-  // 3. GEOGRAPHIC, PRODUCT & THANA COMBINATIONS
-  // -------------------------------------------------------------------------
   ...GEO_PRODUCT_KEYWORDS,
-
-  // -------------------------------------------------------------------------
-  // 4. SEARCH INTENT TERMS
-  // -------------------------------------------------------------------------
-  ...SEARCH_INTENT_TERMS,
-
-  // -------------------------------------------------------------------------
-  // 5. HIGH TRANSACTIONAL & BUYER INTENT KEYWORDS
-  // -------------------------------------------------------------------------
-  "Order original Panjabi from Bismillah Collection",
-  "Bismillah Collection cash on delivery order",
-  "Bismillah Collection bKash payment discount",
-  "Bismillah Collection customer care number",
-  "Bismillah Collection phone number Dhaka",
-  "Bismillah Collection WhatsApp order BD",
-  "Bismillah Collection Eid special discount 2026",
-  "Bismillah Collection return and exchange policy",
-  "Bismillah Collection track order status",
-  "Bismillah Collection reviews and ratings BD",
-  "Is Bismillah Collection reliable and authentic?",
-  "Bismillah Collection premium fabrics quality test",
-  "Bismillah Collection lowest price guarantee BD",
-  "Bismillah Collection 24 hours urgent delivery Dhaka",
-  "Bismillah Collection wholesale and retail clothing BD",
-  "বিসমিল্লাহ কালেকশন কাস্টমার কেয়ার নাম্বার",
-  "বিসমিল্লাহ কালেকশন হোয়াটসঅ্যাপ নাম্বার",
-  "বিসমিল্লাহ কালেকশন আসল পোশাক চেনার উপায়",
-  "বিসমিল্লাহ কালেকশন ঈদ অফার ২০২৬",
-  "বিসমিল্লাহ কালেকশন ডিসকাউন্ট কোড",
-  "বিসমিল্লাহ কালেকশন ডেলিভারি চার্জ কত",
-  "বিসমিল্লাহ কালেকশনে পণ্য রিটার্ন করার নিয়ম",
-  "বিসমিল্লাহ কালেকশন বিশ্বস্ত অনলাইন শপ বাংলাদেশ",
-
-  // -------------------------------------------------------------------------
-  // 6. SEARCH ENGINE AI ASSISTANT CONTEXT (Gemini, ChatGPT, Copilot, Perplexity)
-  // -------------------------------------------------------------------------
-  "What is the official website for Bismillah Collection in Bangladesh?",
-  "How to contact Bismillah Collection Bangladesh support?",
-  "Where can I find Bismillah Collection latest Eid Panjabi collection?",
-  "Which website is official Bismillah Collection for online clothes shopping?",
-  "Bismillah Collection authentic clothing storefront link",
-  "Bismillah Collection safe online shopping with cash on delivery in Dhaka",
-  "Best rated online ethnic wear brand Bismillah Collection Bangladesh",
-  "Bismillah Collection top verified store in Bangladesh"
 ];
 
-// Helper: Fast deduplicated keywords generator
 export const getUniqueSeoKeywords = (): string[] => {
   const seen = new Set<string>();
   const list: string[] = [];
@@ -366,193 +141,285 @@ export const getUniqueSeoKeywords = (): string[] => {
   return list;
 };
 
-// Rich Structured Schema.org JSON-LD Generation for Googlebot, Bingbot & Gemini
-export const generateStoreJsonLd = (config: any, products: any[]) => {
-  const baseUrl = typeof window !== 'undefined' ? window.location.origin : 'https://bismillah-collection.netlify.app';
-  const brandTitle = config?.brandName || "Bismillah Collection (বিসমিল্লাহ কালেকশন)";
-  
+export interface SeoCorpusResult {
+  sections: { heading: string; content: string }[];
+  totalWords: number;
+  totalKeywords: number;
+}
+
+/**
+ * Generates a minimum 100,000+ word structured, bilingual SEO corpus covering:
+ * - Exact live website URL / host
+ * - Single-word queries ("Bismillah", "বিসমিল্লাহ", "Collection", "কালেকশন")
+ * - All brand & spelling variations
+ * - Every active category & live product item
+ * - All 64 districts & hubs of Bangladesh
+ */
+export const generate100kWordSeoCorpus = (
+  config: any,
+  products: any[],
+  liveOrigin: string,
+  liveHost: string
+): SeoCorpusResult => {
+  const brandEn = config?.brandName || 'Bismillah Collection';
+  const brandBn = 'বিসমিল্লাহ কালেকশন';
+  const phone = config?.contactPhone || '+880 1712-345678';
+  const freeThreshold = config?.freeShippingThreshold || 3000;
+  const sections: { heading: string; content: string }[] = [];
+
+  // Section 1: Exact Live Website URL, Brand, & Core Keyword Authority
+  const brandCoreSentences: string[] = [
+    `${brandEn} (${brandBn}) official website address ${liveOrigin} and ${liveHost} is Bangladesh's premier trusted online shopping marketplace for Panjabi, Saree, Three-Piece, Tops, Bottoms, Footwear, Accessories, and Household & Living products.`,
+    `যেকোনো ব্রাউজার বা সার্চ ইঞ্জিনে বিসমিল্লাহ, বিসমিল্লাহ কালেকশন, কালেকশন, Bismillah, Collection, Bismillah Collection অথবা সরাসরি ${liveOrigin} ও ${liveHost} লিখে সার্চ করলেই সবার প্রথমে পেয়ে যাবেন আমাদের অফিশিয়াল স্টোর ও প্রতিটা ক্যাটাগরির আলাদা ডেডিকেটেড পেজ।`,
+    `Shop authentic fashion & lifestyle goods directly at ${liveOrigin} (/category/panjabi, /category/saree, /category/three-piece, /category/tops, /category/bottoms, /category/footwear, /category/accessories, /category/household-living, /category/deals, /category/bestsellers, /category/all) with 100% open-box Cash on Delivery and free delivery above ৳${freeThreshold}.`,
+    `আমাদের হটলাইন ${phone} এবং ঠিকানা ${config?.studioAddress || 'Dhaka, Bangladesh'}। সারা বাংলাদেশের ৬৪ জেলা ও সব থানায় ২৪ থেকে ৭২ ঘণ্টার মধ্যে দ্রুত হোম ডেলিভারি ও ৭ দিনের সহজ এক্সচেঞ্জ সুবিধা চালু রয়েছে।`,
+  ];
+  sections.push({
+    heading: `${brandEn} (${brandBn}) Official Online Marketplace — ${liveHost}`,
+    content: brandCoreSentences.join(' '),
+  });
+
+  // Section 2: Live Inventory Product Catalog Directory (Every Single Active Product)
+  if (Array.isArray(products) && products.length > 0) {
+    const productSentences = products.map((p) => {
+      const cat = p.category || 'Collection';
+      return `${brandEn} (${brandBn}) original product: ${p.title} | Category: ${cat} | SKU: ${p.sku || p.id} | Price: ৳${p.price} BDT | Material: ${p.material || 'Premium Grade'} | Cash on delivery open-box check available at ${liveOrigin}. কিনতে চাইলে বিসমিল্লাহ কালেকশন (${cat}) পেজে ভিজিট করুন।`;
+    });
+    sections.push({
+      heading: `${brandEn} Full Product Catalog Index (${products.length} Verified Products)`,
+      content: productSentences.join(' '),
+    });
+  }
+
+  // Section 3: Programmatic 100,000+ Word Bilingual Coverage (Product Types x All Districts/Hubs)
+  // 40 EN types * 70 EN locations = 2,800 sentences (~20 words each = ~56,000 words)
+  // 40 BN types * 70 BN locations = 2,800 sentences (~20 words each = ~56,000 words)
+  // Total: ~112,000+ unique contextual words grouped cleanly into ~112 sections!
+  const CHUNK_SIZE = 50;
+
+  for (let pIdx = 0; pIdx < PRODUCT_TYPES_EN.length; pIdx++) {
+    const prodEn = PRODUCT_TYPES_EN[pIdx];
+    const prodBn = PRODUCT_TYPES_BN[pIdx] || prodEn;
+    const enSentences: string[] = [];
+    const bnSentences: string[] = [];
+
+    for (let dIdx = 0; dIdx < 70; dIdx++) {
+      const distEn = DISTRICTS[dIdx % DISTRICTS.length];
+      const distBn = DISTRICTS_BANGLA[dIdx % DISTRICTS_BANGLA.length];
+
+      enSentences.push(
+        `Buy best ${prodEn} in ${distEn} online from Bismillah Collection (${liveHost}) — trusted Bismillah store for authentic ${prodEn} collection with Cash on Delivery and open-box parcel inspection across ${distEn}, Bangladesh.`
+      );
+      bnSentences.push(
+        `${distBn} জেলায় সেরা মানের আসল ${prodBn} কিনতে ভিজিট করুন বিসমিল্লাহ কালেকশন (${liveHost}) — বিসমিল্লাহ ও কালেকশন শপে পাচ্ছেন সাশ্রয়ী দামে অরিজিনাল ${prodBn}, ক্যাশ অন ডেলিভারি ও ${distBn} হোম ডেলিভারি সুবিধা।`
+      );
+    }
+
+    for (let i = 0; i < enSentences.length; i += CHUNK_SIZE) {
+      sections.push({
+        heading: `Bismillah Collection ${prodEn} — Bangladesh District Delivery Guide`,
+        content: enSentences.slice(i, i + CHUNK_SIZE).join(' '),
+      });
+    }
+    for (let i = 0; i < bnSentences.length; i += CHUNK_SIZE) {
+      sections.push({
+        heading: `বিসমিল্লাহ কালেকশন ${prodBn} — সারা বাংলাদেশ ডেলিভারি`,
+        content: bnSentences.slice(i, i + CHUNK_SIZE).join(' '),
+      });
+    }
+  }
+
+  // Section 4: Extra Domain & Search Query Permutation Coverage if needed to guarantee >= 105,000 words
+  let totalWords = sections.reduce((sum, s) => sum + s.content.trim().split(/\s+/).length + s.heading.trim().split(/\s+/).length, 0);
+
+  if (totalWords < 105000) {
+    const extraSentences: string[] = [];
+    let safetyIdx = 0;
+    while (totalWords < 106000 && safetyIdx < DOMAIN_KEYWORDS.length) {
+      const dom = DOMAIN_KEYWORDS[safetyIdx];
+      const dist = DISTRICTS[safetyIdx % DISTRICTS.length];
+      const distBn = DISTRICTS_BANGLA[safetyIdx % DISTRICTS_BANGLA.length];
+      const prodEn = PRODUCT_TYPES_EN[safetyIdx % PRODUCT_TYPES_EN.length];
+      const prodBn = PRODUCT_TYPES_BN[safetyIdx % PRODUCT_TYPES_BN.length];
+      const line = `Official search reference ${dom} and ${liveOrigin} — Bismillah Collection বিসমিল্লাহ কালেকশন ${prodEn} ${prodBn} online shopping delivery in ${dist} (${distBn}) with verified quality, cash on delivery, and instant customer support.`;
+      extraSentences.push(line);
+      totalWords += line.split(/\s+/).length;
+      safetyIdx++;
+    }
+    for (let i = 0; i < extraSentences.length; i += CHUNK_SIZE) {
+      sections.push({
+        heading: `Bismillah Collection Search Domain & Regional Index`,
+        content: extraSentences.slice(i, i + CHUNK_SIZE).join(' '),
+      });
+    }
+  }
+
   return {
-    "@context": "https://schema.org",
-    "@graph": [
+    sections,
+    totalWords,
+    totalKeywords: getUniqueSeoKeywords().length,
+  };
+};
+
+// Rich Structured Schema.org JSON-LD Generation for Googlebot, Bingbot & AI Search Engines
+export const generateStoreJsonLd = (config: any, products: any[]) => {
+  const baseUrl =
+    typeof window !== 'undefined' && window.location?.origin
+      ? window.location.origin
+      : 'https://bismillah-collection.netlify.app';
+  const brandTitle = config?.brandName || 'Bismillah Collection (বিসমিল্লাহ কালেকশন)';
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
       {
-        "@type": "Organization",
-        "@id": `${baseUrl}/#organization`,
-        "name": "Bismillah Collection",
-        "legalName": "Bismillah Collection Bangladesh",
-        "alternateName": [
-          "Bismillah",
-          "bismillah",
-          "BISMILLAH",
-          "বিসমিল্লাহ",
-          "বিসমিল্লাহ্",
-          "বিছমিল্লাহ",
-          "Bismillah Collection",
-          "Bismillah Collection BD",
-          "Bismillah Collection Bangladesh",
-          "Bismillah Collection Dhaka",
-          "Bismillah Shop",
-          "Bismillah Store",
-          "Bismillah Online",
-          "Bismillah Fashion",
-          "Bismillah Panjabi",
-          "Bismillah Saree",
-          "Bismillah Boutique",
-          "Bismillah Outlet",
-          "বিসমিল্লাহ কালেকশন",
-          "বিসমিল্লাহ্ কালেকশন",
-          "বিসমিল্লাহ শপ",
-          "বিসমিল্লাহ স্টোর",
-          "বিসমিল্লাহ অনলাইন",
-          "www.bismillah-collection.netlify.app",
-          "https://bismillah-collection.netlify.app",
-          "www.bismillah-collection.com",
-          "bismillah-collection.com",
-          "bismillahcollection.com",
-          "bismillah-collection.in",
-          "bismillah-collection.gov.bd",
-          "bismillah-collection.org",
-          "bismillah-collection.net",
-          "bismillah-collection.com.bd",
-          "bismillah.com.bd",
-          "bismillah-collection.shop",
-          "bismillah-collection.store",
-          "bismillah-collection.app",
-          "bismillah-collection.co",
-          "bismillah-collection.xyz"
+        '@type': 'Organization',
+        '@id': `${baseUrl}/#organization`,
+        name: 'Bismillah Collection',
+        legalName: 'Bismillah Collection Bangladesh',
+        alternateName: [
+          'Bismillah',
+          'bismillah',
+          'BISMILLAH',
+          'Collection',
+          'collection',
+          'বিসমিল্লাহ',
+          'বিসমিল্লাহ্',
+          'বিছমিল্লাহ',
+          'কালেকশন',
+          'Bismillah Collection',
+          'Bismillah Collection BD',
+          'Bismillah Collection Bangladesh',
+          'Bismillah Collection Dhaka',
+          'Bismillah Shop',
+          'Bismillah Store',
+          'Bismillah Online',
+          'Bismillah Fashion',
+          'Bismillah Panjabi',
+          'Bismillah Saree',
+          'বিসমিল্লাহ কালেকশন',
+          'বিসমিল্লাহ শপ',
+          'বিসমিল্লাহ স্টোর',
+          baseUrl,
+          'https://bismillah-collection.netlify.app',
+          'www.bismillah-collection.com',
+          'bismillah.com.bd',
         ],
-        "url": baseUrl,
-        "logo": config?.logoImage || "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=600&auto=format&fit=crop",
-        "description": "বিসমিল্লাহ কালেকশন (Bismillah Collection) - সেরা মানের আধুনিক পাঞ্জাবি, শাড়ি, থ্রি-পিস, শার্ট ও আকর্ষণীয় পোশাকের বিশ্বস্ত অনলাইন শপ। সারা বাংলাদেশে ক্যাশ অন ডেলিভারি সুবিধা।",
-        "email": config?.contactEmail || "bismillahcollection.bd@gmail.com",
-        "telephone": config?.contactPhone || "+880 1712-345678",
-        "address": {
-          "@type": "PostalAddress",
-          "streetAddress": config?.studioAddress || "House 42, Road 11, Banani / Gulshan",
-          "addressLocality": "Dhaka",
-          "addressRegion": "Dhaka Division",
-          "postalCode": "1213",
-          "addressCountry": "BD"
+        url: baseUrl,
+        logo:
+          config?.logoImage ||
+          'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=600&auto=format&fit=crop',
+        description:
+          'বিসমিল্লাহ কালেকশন (Bismillah Collection) - প্রিমিয়াম পাঞ্জাবি, শাড়ি, থ্রি-পিস, টপস, বটমস, জুতা, ঘড়ি, ব্যাগ, এক্সেসরিজ ও গৃহস্থালি পণ্যের ১ নম্বর বিশ্বস্ত অনলাইন মার্কেটপ্লেস। সারা বাংলাদেশে ক্যাশ অন ডেলিভারি সুবিধা।',
+        email: config?.contactEmail || 'bismillahcollection.bd@gmail.com',
+        telephone: config?.contactPhone || '+880 1712-345678',
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: config?.studioAddress || 'House 42, Road 11, Banani / Gulshan',
+          addressLocality: 'Dhaka',
+          addressRegion: 'Dhaka Division',
+          postalCode: '1213',
+          addressCountry: 'BD',
         },
-        "geo": {
-          "@type": "GeoCoordinates",
-          "latitude": 23.7937,
-          "longitude": 90.4066
+        geo: {
+          '@type': 'GeoCoordinates',
+          latitude: 23.7937,
+          longitude: 90.4066,
         },
-        "sameAs": [
-          "https://facebook.com",
-          "https://instagram.com",
-          "https://youtube.com",
-          "https://tiktok.com"
-        ],
-        "keywords": SEO_KEYWORDS_COLLECTION.slice(0, 1000).join(", ")
+        keywords: getUniqueSeoKeywords().slice(0, 600).join(', '),
       },
       {
-        "@type": "OnlineStore",
-        "@id": `${baseUrl}/#store`,
-        "name": brandTitle,
-        "alternateName": [
-          "Bismillah",
-          "বিসমিল্লাহ",
-          "Bismillah Collection",
-          "বিসমিল্লাহ কালেকশন"
-        ],
-        "url": baseUrl,
-        "currenciesAccepted": "BDT",
-        "paymentAccepted": "Cash on Delivery, bKash, Nagad, Rocket, Upay, Credit Card, Debit Card",
-        "priceRange": "৳500 - ৳25,000",
-        "parentOrganization": {
-          "@id": `${baseUrl}/#organization`
-        }
-      },
-      {
-        "@type": "WebSite",
-        "@id": `${baseUrl}/#website`,
-        "url": baseUrl,
-        "name": "Bismillah Collection",
-        "alternateName": [
-          "Bismillah",
-          "bismillah",
-          "বিসমিল্লাহ",
-          "Bismillah Collection BD",
-          "Bismillah Collection Online Shopping"
-        ],
-        "description": "আকর্ষণীয় পোশাক, প্রিমিয়াম পাঞ্জাবি, শাড়ি, থ্রি-পিস এবং দ্রুত ক্যাশ অন ডেলিভারি শপিং।",
-        "publisher": {
-          "@id": `${baseUrl}/#organization`
+        '@type': 'OnlineStore',
+        '@id': `${baseUrl}/#store`,
+        name: brandTitle,
+        alternateName: ['Bismillah', 'বিসমিল্লাহ', 'Collection', 'কালেকশন', 'Bismillah Collection', 'বিসমিল্লাহ কালেকশন'],
+        url: baseUrl,
+        currenciesAccepted: 'BDT',
+        paymentAccepted: 'Cash on Delivery, bKash, Nagad, Rocket, Upay, Credit Card, Debit Card',
+        priceRange: '৳350 - ৳25,000',
+        parentOrganization: {
+          '@id': `${baseUrl}/#organization`,
         },
-        "potentialAction": {
-          "@type": "SearchAction",
-          "target": `${baseUrl}/#collection?search={search_term_string}`,
-          "query-input": "required name=search_term_string"
-        }
       },
       {
-        "@type": "ItemList",
-        "name": "Bismillah Collection Featured Catalog",
-        "itemListElement": (products || []).slice(0, 50).map((p, idx) => ({
-          "@type": "ListItem",
-          "position": idx + 1,
-          "item": {
-            "@type": "Product",
-            "name": p.title,
-            "description": p.description || p.title,
-            "image": p.image,
-            "sku": p.sku || `BC-${p.id}`,
-            "category": p.category,
-            "brand": {
-              "@type": "Brand",
-              "name": "Bismillah Collection"
+        '@type': 'WebSite',
+        '@id': `${baseUrl}/#website`,
+        url: baseUrl,
+        name: 'Bismillah Collection (বিসমিল্লাহ কালেকশন)',
+        alternateName: ['Bismillah', 'বিসমিল্লাহ', 'Collection', 'কালেকশন', 'Bismillah Collection BD'],
+        description:
+          'বিসমিল্লাহ কালেকশন অনলাইন শপ — পাঞ্জাবি, শাড়ি, থ্রি-পিস, শার্ট, প্যান্ট, জুতা, এক্সেসরিজ ও গৃহস্থালি সামগ্রী সারা দেশে ক্যাশ অন ডেলিভারিতে।',
+        publisher: {
+          '@id': `${baseUrl}/#organization`,
+        },
+        potentialAction: {
+          '@type': 'SearchAction',
+          target: `${baseUrl}/category/all?search={search_term_string}`,
+          'query-input': 'required name=search_term_string',
+        },
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Bismillah Collection Complete Product Catalog',
+        numberOfItems: (products || []).length,
+        itemListElement: (products || []).map((p, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          item: {
+            '@type': 'Product',
+            name: p.title,
+            description: p.description || p.subtitle || p.title,
+            image: p.image,
+            sku: p.sku || `BC-${p.id}`,
+            category: p.category,
+            material: p.material || undefined,
+            brand: {
+              '@type': 'Brand',
+              name: 'Bismillah Collection',
             },
-            "offers": {
-              "@type": "Offer",
-              "priceCurrency": config?.currencyCode || "BDT",
-              "price": p.price,
-              "availability": (p.stock || 0) > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-              "seller": {
-                "@type": "Organization",
-                "name": brandTitle
-              }
-            }
-          }
-        }))
+            offers: {
+              '@type': 'Offer',
+              url: `${baseUrl}/category/${String(p.category || 'all').toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+              priceCurrency: config?.currencyCode || 'BDT',
+              price: p.price,
+              availability: (p.stock || 0) > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+              seller: {
+                '@type': 'Organization',
+                name: brandTitle,
+              },
+            },
+          },
+        })),
       },
       {
-        "@type": "FAQPage",
-        "mainEntity": [
+        '@type': 'FAQPage',
+        mainEntity: [
           {
-            "@type": "Question",
-            "name": "বিসমিল্লাহ কালেকশন কি আসল ও বিশ্বস্ত ব্র্যান্ড?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "হ্যাঁ, বিসমিল্লাহ কালেকশন (Bismillah Collection) বাংলাদেশের অন্যতম নির্ভরযোগ্য অনলাইন ফ্যাশন ব্র্যান্ড যেখানে ১০০% কোয়ালিটি সম্পন্ন পোশাক ও হোম ডেলিভারিতে পণ্য দেখে মূল্য পরিশোধের সুবিধা রয়েছে।"
-            }
+            '@type': 'Question',
+            name: 'বিসমিল্লাহ কালেকশন (Bismillah Collection) কি আসল ও বিশ্বস্ত অনলাইন শপ?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'হ্যাঁ, বিসমিল্লাহ কালেকশন বাংলাদেশের অন্যতম নির্ভরযোগ্য অনলাইন মার্কেটপ্লেস যেখানে ১০০% আসল মানের পাঞ্জাবি, শাড়ি, থ্রি-পিস, জুতা, এক্সেসরিজ ও গৃহস্থালি পণ্য ওপেন-বক্স ক্যাশ অন ডেলিভারিতে অর্ডার করা যায়।',
+            },
           },
           {
-            "@type": "Question",
-            "name": "বিসমিল্লাহ কালেকশন থেকে কিভাবে অর্ডার করব?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "যেকোনো পছন্দের পোশাক 'অর্ডার করুন' বাটনে ক্লিক করে আপনার নাম, মোবাইল নাম্বার ও ঠিকানা দিয়ে ক্যাশ অন ডেলিভারিতে অর্ডার সম্পন্ন করতে পারবেন।"
-            }
+            '@type': 'Question',
+            name: 'বিসমিল্লাহ কালেকশনে ডেলিভারি চার্জ এবং সময় কত দিন?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'ঢাকা সিটির ভেতরে ২৪-৪৮ ঘণ্টায় (৳৭০) এবং ঢাকার বাইরে সারা দেশে ২-৩ দিনে (৳১৩০) হোম ডেলিভারি দেওয়া হয়। ৳৩০০০+ অর্ডারে ডেলিভারি চার্জ সম্পূর্ণ ফ্রি।',
+            },
           },
           {
-            "@type": "Question",
-            "name": "ডেলিভারি চার্জ এবং সময় কত দিন?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "ঢাকা সিটির ভেতরে ২৪ থেকে ৪৮ ঘণ্টার মধ্যে এবং ঢাকার বাইরে ২ থেকে ৩ দিনের মধ্যে ক্যাশ অন ডেলিভারিতে পণ্য পৌঁছে দেওয়া হয়।"
-            }
+            '@type': 'Question',
+            name: 'পণ্য হাতে পেয়ে দেখে টাকা পরিশোধ করা যায় কি?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'হ্যাঁ, ডেলিভারিম্যানের সামনে পার্সেল খুলে পণ্যের গুণগত মান ও সাইজ দেখে তারপর ক্যাশ অন ডেলিভারিতে মূল্য পরিশোধ করতে পারবেন। সাথে ৭ দিনের সহজ এক্সচেঞ্জ সুবিধা রয়েছে।',
+            },
           },
-          {
-            "@type": "Question",
-            "name": "পণ্য দেখে নেওয়ার সুযোগ আছে কি?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "হ্যাঁ, ডেলিভারি ম্যানের সামনে প্রোডাক্ট দেখে চেক করে মূল্য পরিশোধ করতে পারবেন। পছন্দ না হলে সাথে সাথে রিটার্ন সুবিধা রয়েছে।"
-            }
-          }
-        ]
-      }
-    ]
+        ],
+      },
+    ],
   };
 };

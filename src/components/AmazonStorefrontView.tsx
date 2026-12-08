@@ -28,6 +28,9 @@ import {
   Home
 } from 'lucide-react';
 
+import { CategoryPageView } from './CategoryPageView';
+import { getAllCategoryCards, categoryToSlug } from '../utils/categoryConfig';
+
 import kitchenImg from '../assets/images/kitchen_appliances_aesthetic_1794162224458.jpg';
 import beautyImg from '../assets/images/beauty_cosmetics_flatlay_1794162241486.jpg';
 import fashionImg from '../assets/images/fashion_sharp_wardrobe_1794162255103.jpg';
@@ -42,7 +45,10 @@ interface AmazonStorefrontViewProps {
   wishlistCount: number;
   customer: Customer | null;
   selectedCategory: string;
+  activeCategorySlug: string | null;
   onSelectCategory: (cat: string) => void;
+  onNavigateHome: () => void;
+  onNavigateCategory: (slug: string) => void;
   searchQuery: string;
   onSearchChange: (q: string) => void;
   onOpenCart: () => void;
@@ -54,6 +60,7 @@ interface AmazonStorefrontViewProps {
   onAddToCart: (product: Product, size?: string) => void;
   onToggleWishlist: (productId: string) => void;
   wishlist: string[];
+  recentlyViewedProducts?: Product[];
   onOpenAiAssistant: () => void;
   onSwitchTheme?: (theme: 'amazon' | 'classic') => void;
 }
@@ -65,7 +72,10 @@ export const AmazonStorefrontView: React.FC<AmazonStorefrontViewProps> = ({
   wishlistCount,
   customer,
   selectedCategory,
+  activeCategorySlug,
   onSelectCategory,
+  onNavigateHome,
+  onNavigateCategory,
   searchQuery,
   onSearchChange,
   onOpenCart,
@@ -77,14 +87,14 @@ export const AmazonStorefrontView: React.FC<AmazonStorefrontViewProps> = ({
   onAddToCart,
   onToggleWishlist,
   wishlist,
+  recentlyViewedProducts = [],
   onOpenAiAssistant,
-  onSwitchTheme,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [selectedDept, setSelectedDept] = useState('All');
-  const [activeBannerIdx, setActiveBannerIdx] = useState(0);
-  const [priceSort, setPriceSort] = useState<'featured' | 'low-high' | 'high-low' | 'rating'>('featured');
   const [justAddedId, setJustAddedId] = useState<string | null>(null);
+
+  const isCategoryOrSearchPage = activeCategorySlug !== null || searchQuery.trim().length > 0;
+  const categoryCards = getAllCategoryCards(products);
 
   const categories = [
     'All',
@@ -93,55 +103,19 @@ export const AmazonStorefrontView: React.FC<AmazonStorefrontViewProps> = ({
     'Three-Piece',
     'Tops',
     'Bottoms',
-    'Outerwear',
     'Footwear',
     'Accessories',
     'Household & Living',
   ];
 
-  // Filter products by selected department/category & search query
-  const filteredProducts = products.filter((p) => {
-    if (selectedCategory !== 'All' && p.category !== selectedCategory) {
-      if (!p.category?.toLowerCase().includes(selectedCategory.toLowerCase())) {
-        return false;
-      }
-    }
-    if (searchQuery.trim()) {
-      const rawQ = searchQuery.toLowerCase().trim();
-      // Remove brand keywords if combined with specific item, e.g. "bismillah panjabi" -> "panjabi"
-      const cleanQ = rawQ
-        .replace(/bismillah\s*collection/gi, '')
-        .replace(/বিসমিল্লাহ\s*কালেকশন/gi, '')
-        .replace(/bismillah/gi, '')
-        .replace(/বিসমিল্লাহ/gi, '')
-        .trim();
-
-      // If user is searching specifically for the brand itself ("bismillah"), match all products
-      if (cleanQ) {
-        const q = cleanQ;
-        const matchTitle = (p.title || '').toLowerCase().includes(q);
-        const matchSub = (p.subtitle || '').toLowerCase().includes(q);
-        const matchCat = (p.category || '').toLowerCase().includes(q);
-        const matchDesc = (p.description || '').toLowerCase().includes(q);
-        const matchMat = (p.material || '').toLowerCase().includes(q);
-        if (!matchTitle && !matchSub && !matchCat && !matchDesc && !matchMat) return false;
-      }
-    }
-    return true;
-  }).sort((a, b) => {
-    if (priceSort === 'low-high') return a.price - b.price;
-    if (priceSort === 'high-low') return b.price - a.price;
-    if (priceSort === 'rating') return (b.rating || 5) - (a.rating || 5);
-    return 0;
-  });
-
-  // Marketplace Curated Deal Rows
+  // Marketplace Curated Deal Rows (Home Preview Highlights)
   const featuredPanjabis = products.filter((p) => (p.category || '').toLowerCase().includes('panjabi')).slice(0, 4);
   const featuredSarees = products.filter((p) => (p.category || '').toLowerCase().includes('saree')).slice(0, 4);
   const bestsellers = products.filter((p) => p.badges?.includes('Bestseller') || (p.stock || 0) > 0).slice(0, 4);
   const budgetDeals = products.filter((p) => p.price <= 2500).slice(0, 4);
   const householdItems = products.filter((p) => (p.category || '').toLowerCase().includes('house') || (p.category || '').toLowerCase().includes('living'));
   const trendingFestive = products.filter((p) => (p.category || '').toLowerCase().includes('panjabi') || (p.category || '').toLowerCase().includes('saree')).slice(0, 10);
+  const homeFeaturedHighlights = products.filter((p) => p.featured || p.badges?.includes('Bestseller') || p.badges?.includes('Hot Deal')).slice(0, 8);
 
   const heroSlides = [
     {
@@ -264,23 +238,13 @@ export const AmazonStorefrontView: React.FC<AmazonStorefrontViewProps> = ({
         {/* Row 1: Brand Logo + Desktop Search + Utilities (Login, Wishlist, Cart) */}
         <div className="max-w-[1500px] mx-auto px-2 sm:px-4 py-1.5 flex items-center justify-between gap-1 sm:gap-4 w-full">
           
-          {/* Left: Mobile Menu Trigger + Brand Logo */}
+          {/* Left: Brand Logo */}
           <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+            {/* Brand Lockup -> Returns cleanly to Home Page */}
             <button
-              onClick={() => setMobileMenuOpen(true)}
-              className="p-1.5 hover:border hover:border-white rounded text-white lg:hidden flex items-center"
-              aria-label="All Menu"
-            >
-              <Menu className="w-5 h-5" />
-            </button>
-
-            {/* Amazon Style Brand Lockup */}
-            <button
-              onClick={() => {
-                onSelectCategory('All');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              className="flex items-center gap-1.5 p-1 sm:px-2 sm:py-1 hover:border hover:border-white rounded transition-all text-left"
+              onClick={onNavigateHome}
+              className="flex items-center gap-1.5 p-1 sm:px-2 sm:py-1 hover:border hover:border-white rounded transition-all text-left cursor-pointer"
+              title="হোম পেজে যান"
             >
               {config.logoImage ? (
                 <img src={config.logoImage} alt={config.brandName} className="h-6 sm:h-8 w-auto object-contain brightness-110" />
@@ -316,7 +280,14 @@ export const AmazonStorefrontView: React.FC<AmazonStorefrontViewProps> = ({
               {/* Category Dropdown inside Search Bar */}
               <select
                 value={selectedCategory}
-                onChange={(e) => onSelectCategory(e.target.value)}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (val === 'All') {
+                    onNavigateCategory('all');
+                  } else {
+                    onNavigateCategory(categoryToSlug(val));
+                  }
+                }}
                 className="bg-[#e6e6e6] hover:bg-[#dadada] text-[#333] font-medium text-xs px-2 sm:px-3 py-2.5 border-r border-[#cdcdcd] focus:outline-none cursor-pointer hidden sm:block max-w-[120px]"
               >
                 <option value="All">সকল বিভাগ</option>
@@ -462,15 +433,22 @@ export const AmazonStorefrontView: React.FC<AmazonStorefrontViewProps> = ({
               <span>সকল ক্যাটাগরি</span>
             </button>
 
-            {/* Quick Links matching Screenshot style */}
+            {/* Home Page Button */}
             <button
-              onClick={() => {
-                onSelectCategory('All');
-                const el = document.getElementById('amazon-deals-grid');
-                if (el) el.scrollIntoView({ behavior: 'smooth' });
-              }}
+              onClick={onNavigateHome}
+              className={`flex items-center gap-1 px-2 py-1 hover:border hover:border-white rounded transition-colors whitespace-nowrap cursor-pointer ${
+                !isCategoryOrSearchPage ? 'bg-[#37475a] border border-white font-bold text-[#febd69]' : 'text-neutral-200'
+              }`}
+            >
+              <Home className="w-3.5 h-3.5" />
+              <span>হোম</span>
+            </button>
+
+            {/* Quick Links -> Each navigates to its own dedicated page */}
+            <button
+              onClick={() => onNavigateCategory('deals')}
               className={`px-2 py-1 hover:border hover:border-white rounded transition-colors whitespace-nowrap cursor-pointer ${
-                selectedCategory === 'All' ? 'bg-[#37475a] border border-white font-bold text-[#febd69]' : 'text-neutral-200'
+                activeCategorySlug === 'deals' ? 'bg-[#37475a] border border-white font-bold text-[#febd69]' : 'text-neutral-200'
               }`}
             >
               Deals
@@ -482,47 +460,76 @@ export const AmazonStorefrontView: React.FC<AmazonStorefrontViewProps> = ({
               Lists
             </button>
             <button
-              onClick={() => {
-                onSelectCategory('All');
-                setPriceSort('rating');
-                const el = document.getElementById('amazon-deals-grid');
-                if (el) el.scrollIntoView({ behavior: 'smooth' });
-              }}
-              className="px-2 py-1 hover:border hover:border-white rounded transition-colors whitespace-nowrap cursor-pointer text-neutral-200"
+              onClick={() => onNavigateCategory('bestsellers')}
+              className={`px-2 py-1 hover:border hover:border-white rounded transition-colors whitespace-nowrap cursor-pointer ${
+                activeCategorySlug === 'bestsellers' ? 'bg-[#37475a] border border-white font-bold text-[#febd69]' : 'text-neutral-200'
+              }`}
             >
               Best Sellers
             </button>
             <button
-              onClick={() => onSelectCategory('Panjabi')}
+              onClick={() => onNavigateCategory('panjabi')}
               className={`px-2 py-1 hover:border hover:border-white rounded transition-colors whitespace-nowrap cursor-pointer ${
-                selectedCategory === 'Panjabi' ? 'bg-[#37475a] border border-white font-bold text-[#febd69]' : 'text-neutral-200'
+                activeCategorySlug === 'panjabi' ? 'bg-[#37475a] border border-white font-bold text-[#febd69]' : 'text-neutral-200'
               }`}
             >
               Panjabi
             </button>
             <button
-              onClick={() => onSelectCategory('Saree')}
+              onClick={() => onNavigateCategory('saree')}
               className={`px-2 py-1 hover:border hover:border-white rounded transition-colors whitespace-nowrap cursor-pointer ${
-                selectedCategory === 'Saree' ? 'bg-[#37475a] border border-white font-bold text-[#febd69]' : 'text-neutral-200'
+                activeCategorySlug === 'saree' ? 'bg-[#37475a] border border-white font-bold text-[#febd69]' : 'text-neutral-200'
               }`}
             >
               Saree
             </button>
             <button
-              onClick={() => onSelectCategory('Three-Piece')}
+              onClick={() => onNavigateCategory('three-piece')}
               className={`px-2 py-1 hover:border hover:border-white rounded transition-colors whitespace-nowrap cursor-pointer ${
-                selectedCategory === 'Three-Piece' ? 'bg-[#37475a] border border-white font-bold text-[#febd69]' : 'text-neutral-200'
+                activeCategorySlug === 'three-piece' ? 'bg-[#37475a] border border-white font-bold text-[#febd69]' : 'text-neutral-200'
               }`}
             >
               Three-Piece
             </button>
             <button
-              onClick={() => onSelectCategory('Household & Living')}
+              onClick={() => onNavigateCategory('tops')}
               className={`px-2 py-1 hover:border hover:border-white rounded transition-colors whitespace-nowrap cursor-pointer ${
-                selectedCategory === 'Household & Living' ? 'bg-[#37475a] border border-white font-bold text-[#febd69]' : 'text-neutral-200'
+                activeCategorySlug === 'tops' ? 'bg-[#37475a] border border-white font-bold text-[#febd69]' : 'text-neutral-200'
+              }`}
+            >
+              Tops
+            </button>
+            <button
+              onClick={() => onNavigateCategory('footwear')}
+              className={`px-2 py-1 hover:border hover:border-white rounded transition-colors whitespace-nowrap cursor-pointer ${
+                activeCategorySlug === 'footwear' ? 'bg-[#37475a] border border-white font-bold text-[#febd69]' : 'text-neutral-200'
+              }`}
+            >
+              Footwear
+            </button>
+            <button
+              onClick={() => onNavigateCategory('accessories')}
+              className={`px-2 py-1 hover:border hover:border-white rounded transition-colors whitespace-nowrap cursor-pointer ${
+                activeCategorySlug === 'accessories' ? 'bg-[#37475a] border border-white font-bold text-[#febd69]' : 'text-neutral-200'
+              }`}
+            >
+              Accessories
+            </button>
+            <button
+              onClick={() => onNavigateCategory('household-living')}
+              className={`px-2 py-1 hover:border hover:border-white rounded transition-colors whitespace-nowrap cursor-pointer ${
+                activeCategorySlug === 'household-living' ? 'bg-[#37475a] border border-white font-bold text-[#febd69]' : 'text-neutral-200'
               }`}
             >
               Household & Living
+            </button>
+            <button
+              onClick={() => onNavigateCategory('all')}
+              className={`px-2 py-1 hover:border hover:border-white rounded transition-colors whitespace-nowrap cursor-pointer ${
+                activeCategorySlug === 'all' ? 'bg-[#37475a] border border-white font-bold text-[#febd69]' : 'text-neutral-200'
+              }`}
+            >
+              সকল পণ্য
             </button>
 
             <button
@@ -557,6 +564,27 @@ export const AmazonStorefrontView: React.FC<AmazonStorefrontViewProps> = ({
         </div>
       </header>
 
+      {/* ------------------------------------------------------------------ */}
+      {/* VIEW SWITCH: DEDICATED CATEGORY PAGE OR HOME STOREFRONT SHOWCASE   */}
+      {/* ------------------------------------------------------------------ */}
+      {isCategoryOrSearchPage ? (
+        <CategoryPageView
+          categorySlug={activeCategorySlug || 'all'}
+          products={products}
+          config={config}
+          searchQuery={searchQuery}
+          onSearchChange={onSearchChange}
+          onNavigateHome={onNavigateHome}
+          onNavigateCategory={onNavigateCategory}
+          onQuickView={onQuickView}
+          onAddToCart={onAddToCart}
+          onToggleWishlist={onToggleWishlist}
+          wishlist={wishlist}
+          recentlyViewedProducts={recentlyViewedProducts}
+          theme="amazon"
+        />
+      ) : (
+        <>
       {/* ------------------------------------------------------------------ */}
       {/* AUTHENTIC MOBILE SLIDING CAROUSEL (PEEK CARDS MATCHING SCREENSHOTS) */}
       {/* ------------------------------------------------------------------ */}
@@ -614,11 +642,7 @@ export const AmazonStorefrontView: React.FC<AmazonStorefrontViewProps> = ({
                     className="w-[84vw] sm:w-[68vw] lg:w-full max-w-[420px] sm:max-w-[560px] lg:max-w-none shrink-0 mr-3 sm:mr-4 lg:mr-0 lg:px-4"
                   >
                     <div
-                      onClick={() => {
-                        onSelectCategory(slide.category);
-                        const el = document.getElementById('amazon-deals-grid');
-                        if (el) el.scrollIntoView({ behavior: 'smooth' });
-                      }}
+                      onClick={() => onNavigateCategory(categoryToSlug(slide.category))}
                       style={{ backgroundColor: slide.bgColor }}
                       className="relative rounded-2xl sm:rounded-3xl border border-neutral-200/90 shadow-sm overflow-hidden cursor-pointer group/card flex flex-col justify-between min-h-[460px] sm:min-h-[500px] lg:min-h-[520px] max-w-xl md:max-w-2xl lg:max-w-3xl mx-auto transition-transform active:scale-[0.99]"
                     >
@@ -668,24 +692,24 @@ export const AmazonStorefrontView: React.FC<AmazonStorefrontViewProps> = ({
             </div>
           </div>
 
-          {/* Amazon Standard "Sign in for the best experience" (Prominently visible on both PC & Mobile) */}
-          <div className="mt-4 mb-2 text-center max-w-md sm:max-w-lg mx-auto px-4 py-4 bg-white rounded-2xl border border-neutral-300 shadow-sm">
-            <h3 className="font-extrabold text-lg sm:text-2xl text-[#0f1111] tracking-tight">
-              {customer ? `হ্যালো, ${customer.name}!` : 'Sign in for the best experience'}
-            </h3>
-            <p className="text-xs text-neutral-600 mt-1 max-w-sm mx-auto">
-              {customer
-                ? 'আপনার সেভ করা উইশলিস্ট, কার্ট ও লাইভ অর্ডার সহজে দেখুন'
-                : 'আপনার পছন্দের পোশাক সহজে অর্ডার ও ডেলিভারি ট্র্যাক করতে নিরাপদে লগইন করুন'}
-            </p>
-            <button
-              type="button"
-              onClick={onOpenAuth}
-              className="mt-3 w-full max-w-sm mx-auto py-3 px-6 bg-[#ffd814] hover:bg-[#f7ca00] active:bg-[#f0b800] text-[#0f1111] font-bold text-xs sm:text-sm rounded-full shadow-sm border border-[#fcd200] transition-all cursor-pointer block text-center"
-            >
-              {customer ? 'আমার অ্যাকাউন্ট ও অর্ডার সমূহ' : 'Sign in securely'}
-            </button>
-          </div>
+          {/* "Sign in for the best experience" card — visible to guests, hides automatically once logged in */}
+          {!customer && (
+            <div className="mt-4 mb-2 text-center max-w-md sm:max-w-lg mx-auto px-4 py-4 bg-white rounded-2xl border border-neutral-300 shadow-sm">
+              <h3 className="font-extrabold text-lg sm:text-2xl text-[#0f1111] tracking-tight">
+                Sign in for the best experience
+              </h3>
+              <p className="text-xs text-neutral-600 mt-1 max-w-sm mx-auto">
+                আপনার পছন্দের পোশাক সহজে অর্ডার ও ডেলিভারি ট্র্যাক করতে নিরাপদে লগইন করুন
+              </p>
+              <button
+                type="button"
+                onClick={onOpenAuth}
+                className="mt-3 w-full max-w-sm mx-auto py-3 px-6 bg-[#ffd814] hover:bg-[#f7ca00] active:bg-[#f0b800] text-[#0f1111] font-bold text-xs sm:text-sm rounded-full shadow-sm border border-[#fcd200] transition-all cursor-pointer block text-center"
+              >
+                Sign in securely
+              </button>
+            </div>
+          )}
         </div>
       </section>
 
@@ -725,10 +749,10 @@ export const AmazonStorefrontView: React.FC<AmazonStorefrontViewProps> = ({
               </div>
             </div>
             <button
-              onClick={() => onSelectCategory('Panjabi')}
-              className="text-xs font-semibold text-[#007185] hover:text-[#c7511f] hover:underline text-left mt-2"
+              onClick={() => onNavigateCategory('panjabi')}
+              className="text-xs font-semibold text-[#007185] hover:text-[#c7511f] hover:underline text-left mt-2 cursor-pointer"
             >
-              আরও দেখুন →
+              পাঞ্জাবি পেজে যান →
             </button>
           </div>
 
@@ -763,10 +787,10 @@ export const AmazonStorefrontView: React.FC<AmazonStorefrontViewProps> = ({
               </div>
             </div>
             <button
-              onClick={() => onSelectCategory('Saree')}
-              className="text-xs font-semibold text-[#007185] hover:text-[#c7511f] hover:underline text-left mt-2"
+              onClick={() => onNavigateCategory('saree')}
+              className="text-xs font-semibold text-[#007185] hover:text-[#c7511f] hover:underline text-left mt-2 cursor-pointer"
             >
-              সকল শাড়ি দেখুন →
+              শাড়ি পেজে যান →
             </button>
           </div>
 
@@ -802,10 +826,10 @@ export const AmazonStorefrontView: React.FC<AmazonStorefrontViewProps> = ({
               </div>
             </div>
             <button
-              onClick={() => onSelectCategory('All')}
-              className="text-xs font-semibold text-[#007185] hover:text-[#c7511f] hover:underline text-left mt-2"
+              onClick={() => onNavigateCategory('bestsellers')}
+              className="text-xs font-semibold text-[#007185] hover:text-[#c7511f] hover:underline text-left mt-2 cursor-pointer"
             >
-              টপ চার্ট এক্সপ্লোর করুন →
+              বেস্টসেলার পেজে যান →
             </button>
           </div>
 
@@ -843,11 +867,78 @@ export const AmazonStorefrontView: React.FC<AmazonStorefrontViewProps> = ({
               </div>
             </div>
             <button
-              onClick={() => onSelectCategory('All')}
-              className="text-xs font-semibold text-[#007185] hover:text-[#c7511f] hover:underline text-left mt-2"
+              onClick={() => onNavigateCategory('deals')}
+              className="text-xs font-semibold text-[#007185] hover:text-[#c7511f] hover:underline text-left mt-2 cursor-pointer"
             >
-              সকল ডিল দেখুন →
+              সব ডিল পেজে দেখুন →
             </button>
+          </div>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------------------------ */}
+      {/* SMART CATEGORY PAGES HUB (EACH CATEGORY HAS ITS OWN DEDICATED PAGE) */}
+      {/* ------------------------------------------------------------------ */}
+      <section className="max-w-[1450px] mx-auto px-3 sm:px-6 pt-6 w-full">
+        <div className="bg-white rounded-xl border border-neutral-300 shadow-sm p-4 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 className="text-base sm:text-xl font-extrabold text-[#0f1111] flex items-center gap-2">
+                <Layers className="w-5 h-5 text-[#e47911]" />
+                <span>ক্যাটাগরি অনুযায়ী আলাদা পেজ ব্রাউজ করুন</span>
+              </h2>
+              <p className="text-xs text-neutral-500 mt-0.5">
+                পছন্দের যেকোনো বিভাগে ক্লিক করে ফিল্টার, সাইজ ও তুলনা সুবিধাসহ আলাদা পেজে প্রবেশ করুন
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigateCategory('all')}
+              className="px-4 py-2 bg-[#ffd814] hover:bg-[#f7ca00] text-[#0f1111] font-bold text-xs rounded-full border border-[#fcd200] shadow-xs cursor-pointer"
+            >
+              সকল পণ্য ({products.length}) →
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
+            {categoryCards.map((cat) => (
+              <button
+                key={cat.slug}
+                type="button"
+                onClick={() => onNavigateCategory(cat.slug)}
+                className="group bg-neutral-50 hover:bg-white border border-neutral-200 hover:border-[#febd69] rounded-xl p-3 text-left flex flex-col justify-between transition-all hover:shadow-md cursor-pointer"
+              >
+                <div className="flex items-start gap-2.5">
+                  {cat.thumbnail ? (
+                    <div className="w-12 h-14 sm:w-14 sm:h-16 rounded-lg overflow-hidden bg-white border border-neutral-200 shrink-0">
+                      <img
+                        src={cat.thumbnail}
+                        alt={cat.titleBn}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        loading="lazy"
+                      />
+                    </div>
+                  ) : null}
+                  <div className="min-w-0 flex-1">
+                    <span className="text-xs font-extrabold text-[#0f1111] group-hover:text-[#007185] block leading-snug line-clamp-2">
+                      {cat.featuredIcon} {cat.titleEn}
+                    </span>
+                    <span className="text-[10px] text-neutral-500 block mt-0.5 line-clamp-1">
+                      {cat.titleBn}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="mt-2.5 pt-2 border-t border-neutral-200/80 flex items-center justify-between text-[11px]">
+                  <span className="font-bold text-[#b12704]">
+                    {cat.count} টি পণ্য
+                  </span>
+                  <span className="text-[#007185] font-semibold group-hover:translate-x-0.5 transition-transform">
+                    পেজ দেখুন →
+                  </span>
+                </div>
+              </button>
+            ))}
           </div>
         </div>
       </section>
@@ -855,7 +946,7 @@ export const AmazonStorefrontView: React.FC<AmazonStorefrontViewProps> = ({
       {/* ------------------------------------------------------------------ */}
       {/* HORIZONTAL CAROUSEL SHELF 1: HOUSEHOLD & LIVING / বালতি ও কিচেনওয়্যার */}
       {/* ------------------------------------------------------------------ */}
-      {householdItems.length > 0 && selectedCategory === 'All' && !searchQuery && (
+      {householdItems.length > 0 && (
         <section className="max-w-[1450px] mx-auto px-3 sm:px-6 pt-6 w-full">
           <div className="bg-white p-4 rounded-sm border border-neutral-300 shadow-sm">
             <div className="flex items-center justify-between mb-3">
@@ -871,10 +962,10 @@ export const AmazonStorefrontView: React.FC<AmazonStorefrontViewProps> = ({
                 </p>
               </div>
               <button
-                onClick={() => onSelectCategory('Household & Living')}
+                onClick={() => onNavigateCategory('household-living')}
                 className="text-xs font-semibold text-[#007185] hover:text-[#c7511f] hover:underline whitespace-nowrap cursor-pointer"
               >
-                সবগুলো দেখুন ({householdItems.length}) →
+                সবগুলো পেজে দেখুন ({householdItems.length}) →
               </button>
             </div>
 
@@ -941,7 +1032,7 @@ export const AmazonStorefrontView: React.FC<AmazonStorefrontViewProps> = ({
       {/* ------------------------------------------------------------------ */}
       {/* HORIZONTAL CAROUSEL SHELF 2: TRENDING PANJABI & SAREE */}
       {/* ------------------------------------------------------------------ */}
-      {trendingFestive.length > 0 && selectedCategory === 'All' && !searchQuery && (
+      {trendingFestive.length > 0 && (
         <section className="max-w-[1450px] mx-auto px-3 sm:px-6 pt-4 w-full">
           <div className="bg-white p-4 rounded-sm border border-neutral-300 shadow-sm">
             <div className="flex items-center justify-between mb-3">
@@ -957,10 +1048,10 @@ export const AmazonStorefrontView: React.FC<AmazonStorefrontViewProps> = ({
                 </p>
               </div>
               <button
-                onClick={() => onSelectCategory('Panjabi')}
+                onClick={() => onNavigateCategory('panjabi')}
                 className="text-xs font-semibold text-[#007185] hover:text-[#c7511f] hover:underline whitespace-nowrap cursor-pointer"
               >
-                সব পাঞ্জাবি ও শাড়ি দেখুন →
+                পাঞ্জাবি পেজে দেখুন →
               </button>
             </div>
 
@@ -1025,157 +1116,179 @@ export const AmazonStorefrontView: React.FC<AmazonStorefrontViewProps> = ({
       )}
 
       {/* ------------------------------------------------------------------ */}
-      {/* MAIN CATALOG & PRODUCT GRID (ALL 100 PRODUCTS) */}
+      {/* HOME CURATED HIGHLIGHTS (COMPACT SHOWCASE + CTA TO FULL CATALOG PAGE) */}
       {/* ------------------------------------------------------------------ */}
-      <main id="amazon-deals-grid" className="max-w-[1450px] mx-auto px-3 sm:px-6 py-8 w-full">
-        {/* Results Toolbar */}
-        <div className="bg-white p-3 rounded-sm border border-neutral-300 shadow-sm mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="text-xs text-neutral-600">
-            <span className="font-bold text-[#0f1111] text-sm">
-              {filteredProducts.length} টি পণ্য পাওয়া গেছে
-            </span>
-            {selectedCategory !== 'All' && (
-              <span className="ml-2 font-medium text-[#007185]">
-                ক্যাটাগরি: <strong className="text-neutral-900">{selectedCategory}</strong>
-              </span>
-            )}
-            {searchQuery && (
-              <span className="ml-2">
-                খোঁজা হচ্ছে: "<strong>{searchQuery}</strong>"
-              </span>
-            )}
-          </div>
-
-          {/* Sort Control */}
-          <div className="flex items-center gap-2 text-xs">
-            <span className="text-neutral-600">বাছাই করুন:</span>
-            <select
-              value={priceSort}
-              onChange={(e) => setPriceSort(e.target.value as any)}
-              className="bg-[#f0f2f2] hover:bg-[#e3e6e6] border border-[#d5d9d9] rounded-md px-3 py-1.5 text-xs text-[#0f1111] font-medium focus:ring-1 focus:ring-[#f90] focus:outline-none cursor-pointer"
+      <main id="amazon-deals-grid" className="max-w-[1450px] mx-auto px-3 sm:px-6 py-8 w-full space-y-8">
+        <div className="bg-white p-4 sm:p-5 rounded-xl border border-neutral-300 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 className="text-base sm:text-lg font-extrabold text-[#0f1111] flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-[#e47911]" />
+                <span>হোমপেজ নির্বাচিত ফিচার্ড কালেকশন</span>
+              </h3>
+              <p className="text-xs text-neutral-500 mt-0.5">
+                পুরো ক্যাটালগের সব পণ্য আলাদা আলাদা ক্যাটাগরি পেজে সুন্দরভাবে সাজানো রয়েছে
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigateCategory('all')}
+              className="text-xs font-bold text-[#007185] hover:text-[#c7511f] hover:underline cursor-pointer"
             >
-              <option value="featured">ফিচার্ড (Featured)</option>
-              <option value="low-high">মূল্য: কম থেকে বেশি</option>
-              <option value="high-low">মূল্য: বেশি থেকে কম</option>
-              <option value="rating">গড় কাস্টমার রিভিউ</option>
-            </select>
+              সম্পূর্ণ ক্যাটালগ পেজ ({products.length}) →
+            </button>
           </div>
-        </div>
 
-        {/* Amazon Standard Product Listing Cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
-          {filteredProducts.map((p) => {
-            const isWish = wishlist.includes(p.id);
-            const isJustAdded = justAddedId === p.id;
-            const discountPct = p.originalPrice && p.originalPrice > p.price
-              ? Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100)
-              : null;
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
+            {homeFeaturedHighlights.map((p) => {
+              const isWish = wishlist.includes(p.id);
+              const isJustAdded = justAddedId === p.id;
+              const discountPct = p.originalPrice && p.originalPrice > p.price
+                ? Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100)
+                : null;
 
-            return (
-              <div
-                key={p.id}
-                onClick={() => onQuickView(p)}
-                className="bg-white border border-neutral-200 hover:border-neutral-400 hover:shadow-lg rounded-sm p-3 flex flex-col justify-between transition-all duration-200 cursor-pointer group relative select-none"
-              >
-                {/* Wishlist Button */}
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onToggleWishlist(p.id);
-                  }}
-                  className="absolute top-2 right-2 p-1.5 rounded-full bg-white/90 hover:bg-neutral-100 text-neutral-400 hover:text-rose-500 shadow-sm border border-neutral-200 z-10 transition-colors"
-                  title="উইশলিস্টে যোগ করুন"
+              return (
+                <div
+                  key={p.id}
+                  onClick={() => onQuickView(p)}
+                  className="bg-white border border-neutral-200 hover:border-neutral-400 hover:shadow-lg rounded-lg p-3 flex flex-col justify-between transition-all duration-200 cursor-pointer group relative select-none"
                 >
-                  <Heart className={`w-4 h-4 ${isWish ? 'fill-rose-500 text-rose-500' : ''}`} />
-                </button>
-
-                {/* Badge Overlay */}
-                {discountPct && (
-                  <span className="absolute top-2 left-2 px-1.5 py-0.5 bg-[#cc0c39] text-white text-[10px] font-black rounded-sm shadow z-10">
-                    -{discountPct}% ডিল
-                  </span>
-                )}
-
-                <div>
-                  {/* Product Image */}
-                  <div className="aspect-[4/5] bg-neutral-100 rounded overflow-hidden mb-2.5 flex items-center justify-center">
-                    <img
-                      src={p.image}
-                      alt={p.title}
-                      className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
-                      loading="lazy"
-                    />
-                  </div>
-
-                  {/* Title & Brand */}
-                  <h4 className="text-xs sm:text-[13px] font-semibold text-[#0f1111] line-clamp-2 leading-snug group-hover:text-[#007185] transition-colors">
-                    {p.title}
-                  </h4>
-
-                  <p className="text-[11px] text-neutral-500 mt-0.5 line-clamp-1">
-                    {p.subtitle || p.category}
-                  </p>
-
-                  {/* Amazon Star Rating */}
-                  <div className="flex items-center gap-1 mt-1 text-[11px]">
-                    <div className="flex text-[#de7921]">
-                      {[...Array(5)].map((_, i) => (
-                        <Star key={i} className="w-3 h-3 fill-[#de7921]" />
-                      ))}
-                    </div>
-                    <span className="text-[#007185] font-medium text-[10px]">
-                      {p.reviewsCount || 48}
-                    </span>
-                  </div>
-
-                  {/* Pricing (Amazon Currency Stack) */}
-                  <div className="mt-1.5">
-                    <div className="flex items-baseline gap-1.5">
-                      <span className="text-base sm:text-lg font-bold text-[#0f1111]">
-                        {config.currencySymbol || '৳'}{p.price.toLocaleString('en-BD')}
-                      </span>
-                      {p.originalPrice && p.originalPrice > p.price && (
-                        <span className="text-[11px] text-neutral-500 line-through">
-                          {config.currencySymbol || '৳'}{p.originalPrice.toLocaleString('en-BD')}
-                        </span>
-                      )}
-                    </div>
-                    <span className="text-[10px] text-emerald-700 font-bold block">
-                      ক্যাশ অন ডেলিভারি প্রযোজ্য
-                    </span>
-                  </div>
-                </div>
-
-                {/* Amazon Yellow Add to Cart Button */}
-                <div className="pt-2.5 mt-2 border-t border-neutral-100">
                   <button
                     type="button"
-                    onClick={(e) => handleAddToCartQuick(p, e)}
-                    className={`w-full py-1.5 px-1.5 sm:px-2 rounded-full font-bold text-[11px] sm:text-xs flex items-center justify-center gap-1 sm:gap-1.5 transition-all shadow-sm cursor-pointer ${
-                      isJustAdded
-                        ? 'bg-emerald-600 text-white'
-                        : 'bg-[#ffd814] hover:bg-[#f7ca00] active:bg-[#f0b800] text-[#0f1111] border border-[#fcd200]'
-                    }`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onToggleWishlist(p.id);
+                    }}
+                    className="absolute top-2 right-2 p-1.5 rounded-full bg-white/90 hover:bg-neutral-100 text-neutral-400 hover:text-rose-500 shadow-sm border border-neutral-200 z-10 transition-colors"
+                    title="উইশলিস্টে যোগ করুন"
                   >
-                    {isJustAdded ? (
-                      <>
-                        <Check className="w-3.5 h-3.5 shrink-0" />
-                        <span>যুক্ত হয়েছে</span>
-                      </>
-                    ) : (
-                      <>
-                        <ShoppingCart className="w-3.5 h-3.5 shrink-0" />
-                        <span className="truncate">কার্ট-এ যোগ করুন</span>
-                      </>
-                    )}
+                    <Heart className={`w-4 h-4 ${isWish ? 'fill-rose-500 text-rose-500' : ''}`} />
                   </button>
+
+                  {discountPct && (
+                    <span className="absolute top-2 left-2 px-1.5 py-0.5 bg-[#cc0c39] text-white text-[10px] font-black rounded-sm shadow z-10">
+                      -{discountPct}% ডিল
+                    </span>
+                  )}
+
+                  <div>
+                    <div className="aspect-[4/5] bg-neutral-100 rounded overflow-hidden mb-2.5 flex items-center justify-center">
+                      <img
+                        src={p.image}
+                        alt={p.title}
+                        className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
+                        loading="lazy"
+                      />
+                    </div>
+
+                    <span className="text-[10px] font-bold text-[#007185] uppercase tracking-wide block">
+                      {p.category}
+                    </span>
+
+                    <h4 className="text-xs sm:text-[13px] font-semibold text-[#0f1111] line-clamp-2 leading-snug group-hover:text-[#007185] transition-colors mt-0.5">
+                      {p.title}
+                    </h4>
+
+                    <div className="flex items-center gap-1 mt-1 text-[11px]">
+                      <div className="flex text-[#de7921]">
+                        {[...Array(5)].map((_, i) => (
+                          <Star key={i} className="w-3 h-3 fill-[#de7921]" />
+                        ))}
+                      </div>
+                      <span className="text-[#007185] font-medium text-[10px]">
+                        {p.reviewsCount || 48}
+                      </span>
+                    </div>
+
+                    <div className="mt-1.5">
+                      <div className="flex items-baseline gap-1.5">
+                        <span className="text-base sm:text-lg font-bold text-[#0f1111]">
+                          {config.currencySymbol || '৳'}{p.price.toLocaleString('en-BD')}
+                        </span>
+                        {p.originalPrice && p.originalPrice > p.price && (
+                          <span className="text-[11px] text-neutral-500 line-through">
+                            {config.currencySymbol || '৳'}{p.originalPrice.toLocaleString('en-BD')}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="pt-2.5 mt-2 border-t border-neutral-100">
+                    <button
+                      type="button"
+                      onClick={(e) => handleAddToCartQuick(p, e)}
+                      className={`w-full py-1.5 px-2 rounded-full font-bold text-[11px] sm:text-xs flex items-center justify-center gap-1.5 transition-all shadow-sm cursor-pointer ${
+                        isJustAdded
+                          ? 'bg-emerald-600 text-white'
+                          : 'bg-[#ffd814] hover:bg-[#f7ca00] active:bg-[#f0b800] text-[#0f1111] border border-[#fcd200]'
+                      }`}
+                    >
+                      {isJustAdded ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 shrink-0" />
+                          <span>যুক্ত হয়েছে</span>
+                        </>
+                      ) : (
+                        <>
+                          <ShoppingCart className="w-3.5 h-3.5 shrink-0" />
+                          <span className="truncate">কার্ট-এ যোগ করুন</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
+
+          <div className="mt-6 pt-5 border-t border-neutral-200 flex flex-col sm:flex-row items-center justify-between gap-4 bg-[#f7fafa] rounded-xl p-4">
+            <div>
+              <h4 className="font-extrabold text-sm sm:text-base text-[#0f1111]">
+                সবগুলো ক্যাটাগরি ও ১০০+ পণ্য দেখতে চান?
+              </h4>
+              <p className="text-xs text-neutral-600 mt-0.5">
+                মূল্য ফিল্টার, সাইজ ফিল্টার, পণ্যের তুলনা ও পেজিনেশনসহ সম্পূর্ণ ক্যাটালগ পেজ ব্রাউজ করুন
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigateCategory('all')}
+              className="px-6 py-3 bg-[#131921] hover:bg-[#232f3e] text-[#febd69] font-extrabold text-xs sm:text-sm rounded-full shadow-md transition-all cursor-pointer whitespace-nowrap"
+            >
+              সম্পূর্ণ ক্যাটালগ পেজে যান →
+            </button>
+          </div>
         </div>
+
+        {/* Recently Viewed Products on Home if user opened any */}
+        {recentlyViewedProducts.length > 0 && (
+          <div className="bg-white rounded-xl border border-neutral-300 p-4 sm:p-5 shadow-sm">
+            <h3 className="text-sm sm:text-base font-extrabold text-[#0f1111] mb-3">
+              🕒 আপনার সম্প্রতি দেখা পণ্যসমূহ
+            </h3>
+            <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
+              {recentlyViewedProducts.map((p) => (
+                <div
+                  key={p.id}
+                  onClick={() => onQuickView(p)}
+                  className="min-w-[140px] max-w-[155px] bg-neutral-50 hover:bg-white border border-neutral-200 hover:border-neutral-400 rounded-lg p-2 cursor-pointer shrink-0 transition-all"
+                >
+                  <div className="aspect-square rounded overflow-hidden bg-white mb-1.5">
+                    <img src={p.image} alt={p.title} className="w-full h-full object-cover" />
+                  </div>
+                  <p className="text-[11px] font-semibold text-[#0f1111] line-clamp-1">{p.title}</p>
+                  <p className="text-xs font-bold text-[#b12704] mt-0.5">
+                    {config.currencySymbol || '৳'}{p.price.toLocaleString('en-BD')}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </main>
+        </>
+      )}
 
       {/* ------------------------------------------------------------------ */}
       {/* AMAZON FOOTER: BACK TO TOP + DARK STRIP */}
@@ -1257,25 +1370,43 @@ export const AmazonStorefrontView: React.FC<AmazonStorefrontViewProps> = ({
             {/* Department List */}
             <div className="p-4 space-y-4 text-xs">
               <div>
+                <button
+                  onClick={() => {
+                    onNavigateHome();
+                    setMobileMenuOpen(false);
+                  }}
+                  className={`w-full text-left py-2 px-2.5 rounded-lg font-bold flex items-center gap-2 mb-3 ${
+                    !isCategoryOrSearchPage ? 'bg-[#eaeded] text-[#007185]' : 'text-[#0f1111] hover:bg-neutral-100'
+                  }`}
+                >
+                  <Home className="w-4 h-4 text-[#e47911]" />
+                  <span>হোম পেজ (Home)</span>
+                </button>
+
                 <h5 className="font-bold text-neutral-500 uppercase text-[10px] tracking-wider mb-2">
-                  ক্যাটাগরি সমূহ
+                  প্রতিটি ক্যাটাগরির আলাদা পেজ
                 </h5>
-                <ul className="space-y-2">
-                  {categories.map((cat) => (
-                    <li key={cat}>
-                      <button
-                        onClick={() => {
-                          onSelectCategory(cat);
-                          setMobileMenuOpen(false);
-                        }}
-                        className={`w-full text-left py-1.5 px-2 rounded hover:bg-neutral-100 font-medium ${
-                          selectedCategory === cat ? 'bg-[#eaeded] font-bold text-[#007185]' : 'text-[#0f1111]'
-                        }`}
-                      >
-                        {cat}
-                      </button>
-                    </li>
-                  ))}
+                <ul className="space-y-1">
+                  {categories.map((cat) => {
+                    const slug = categoryToSlug(cat);
+                    const isActive = activeCategorySlug === slug;
+                    return (
+                      <li key={cat}>
+                        <button
+                          onClick={() => {
+                            onNavigateCategory(slug);
+                            setMobileMenuOpen(false);
+                          }}
+                          className={`w-full text-left py-2 px-2.5 rounded-lg hover:bg-neutral-100 font-medium flex items-center justify-between ${
+                            isActive ? 'bg-[#eaeded] font-bold text-[#007185]' : 'text-[#0f1111]'
+                          }`}
+                        >
+                          <span>{cat === 'All' ? 'সকল পণ্য (All Products)' : cat}</span>
+                          <ChevronRight className="w-3.5 h-3.5 text-neutral-400" />
+                        </button>
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
 

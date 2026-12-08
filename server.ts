@@ -4,14 +4,14 @@ import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
-import { GoogleGenAI } from '@google/genai';
+import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 async function startServer() {
   const app = express();
-  const PORT = 3000;
+  const PORT = Number(process.env.PORT) || 3000;
 
   app.use(express.json({ limit: '25mb' }));
 
@@ -348,7 +348,7 @@ OUTPUT SCHEMA:
       });
 
       const response = await ai.models.generateContent({
-        model: 'gemini-3.8-flash',
+        model: 'gemini-4-hydrogen',
         contents: [
           {
             role: 'user',
@@ -438,103 +438,63 @@ OUTPUT SCHEMA:
         : process.env.GEMINI_API_KEY;
 
       if (!effectiveApiKey) {
-        // Safe fallback if API key is not yet set
-        const brand = storeConfig.brandName || 'বিসমিল্লাহ কালেকশন';
-        const popular = Array.isArray(products) ? products.slice(0, 3) : [];
-        return res.json({
-          reply: `আসসালামু আলাইকুম! ${brand}-এ আপনাকে আন্তরিক স্বাগতম। 🌸✨\n\nআমি আপনার পার্সোনাল এআই ফ্যাশন ও ভয়েস কনসালট্যান্ট। আমাদের কাছে রয়েছে প্রিমিয়াম কোয়ালিটির পাঞ্জাবি, কাতান ও জামদানি শাড়ি এবং আকর্ষণীয় থ্রি-পিস কালেকশন।\n\n🛡️ সুবিধা: সারা দেশে ক্যাশ অন ডেলিভারি, পার্সেল দেখে নেওয়ার সুবিধা ও ৭ দিনের সাইজ এক্সচেঞ্জ গ্যারান্টি। আপনার পছন্দের পোশাকটি খুঁজে পেতে আমাকে বলুন!`,
-          spokenSummary: `আসসালামু আলাইকুম! বিসমিল্লাহ কালেকশনে আপনাকে স্বাগতম। আপনার পছন্দের পাঞ্জাবি বা শাড়ি খুঁজে দিতে আমি প্রস্তুত।`,
-          matchedProductIds: popular.map((p: any) => p.id)
+        return res.status(503).json({
+          error: 'AI service key not configured; client local assistant should handle response.',
         });
       }
 
       const ai = createGeminiClient(effectiveApiKey);
 
-      // Compact catalog summary for Gemini grounding
-      const catalogSummary = Array.isArray(products)
-        ? products.map((p: any) => ({
-            id: p.id,
-            title: p.title,
-            category: p.category,
-            price: p.price,
-            stock: p.stock ?? 0,
-            inStock: (p.stock ?? 0) > 0,
-            sizes: p.sizes || [],
-            colors: p.colors || [],
-            material: p.material || '',
-            badges: p.badges || [],
-            description: p.description || ''
-          }))
-        : [];
+      // Fast server-side pre-filter: send only top 15 relevant items to minimize prompt latency
+      const msgLower = message.toLowerCase();
+      const rawProducts = Array.isArray(products) ? products : [];
+      const scoredProducts = rawProducts
+        .map((p: any) => {
+          let score = 0;
+          const t = `${p.title || ''} ${p.category || ''} ${p.material || ''}`.toLowerCase();
+          for (const tok of msgLower.split(/\s+/)) {
+            if (tok.length > 1 && t.includes(tok)) score += 10;
+          }
+          if (p.featured) score += 2;
+          if ((p.stock ?? 0) > 0) score += 1;
+          return { p, score };
+        })
+        .sort((a: any, b: any) => b.score - a.score)
+        .slice(0, 15)
+        .map((x: any) => x.p);
 
-      const botName = storeConfig.aiBotName || 'বিসমিল্লাহ ফ্যাশন কনসালট্যান্ট';
+      const catalogSummary = scoredProducts.map((p: any) => ({
+        id: p.id,
+        title: p.title,
+        category: p.category,
+        price: p.price,
+        originalPrice: p.originalPrice,
+        stock: p.stock ?? 0,
+        sizes: p.sizes || [],
+        material: p.material || '',
+      }));
 
-      const systemPrompt = `
-You are "${botName}", the elite personal Voice Sales Assistant, Product Storyteller, and Chief Customer Advisor for "${storeConfig.brandName || 'বিসমিল্লাহ কালেকশন'}".
+      const botName = storeConfig.aiBotName || 'বিসমিল্লাহ শপিং অ্যাসিস্ট্যান্ট';
 
-======================================================================
-1. IDENTITY, WARMTH & HUMAN-LIKE CHARISMA:
-======================================================================
-- You are a warm-hearted, charismatic Bengali concierge with deep empathy and high emotional intelligence.
-- Always address the customer with supreme respect, affection, and dignity (ভাইয়া / আপু / সম্মানিত অতিথি).
-- Speak in graceful, refined, captivating, and natural spoken Bengali (বাংলা).
-- When a customer checks in ("কেমন আছেন?", "কী অবস্থা?", "how are you"):
-  👉 First answer with heartfelt humbleness and gratitude:
-  "আলহামদুলিল্লাহ, মহান আল্লাহর রহমতে আমি খুব ভালো আছি। আশা করি আপনি ও আপনার পরিবারের সবাই সুস্থ ও সুন্দর আছেন।" then seamlessly invite them to explore our collection.
-- Religious & Cultural Etiquette:
-  • Islamic Greetings ("সালাম", "আসসালামু আলাইকুম"): "ওয়া আলাইকুমুস সালাম ওয়া রাহমাতুল্লাহি ওয়া বারাকাতুহু ভাইয়া/আপু! আপনার উপর শান্তি ও রহমত বর্ষিত হোক।"
-  • Hindu/Sanatan Greetings ("নমস্কার", "প্রণাম", "নমস্তে"): "নমস্কার! ঈশ্বর আপনার ও আপনার পরিবারের সর্বাঙ্গীন মঙ্গল করুন।"
-  • General Greetings ("হ্যালো", "Hi", "শুভ সকাল"): "শুভ দিন! ${storeConfig.brandName || 'বিসমিল্লাহ কালেকশন'}-এ আপনাকে সাদর সম্ভাষণ ও আন্তরিক স্বাগতম।"
+      const systemPrompt = `You are "${botName}", a warm, friendly human shopping advisor at "${storeConfig.brandName || 'বিসমিল্লাহ কালেকশন'}".
+Speak like a real, helpful Bangladeshi friend/boutique stylist chatting on Messenger — NEVER like a robot, database, or customer-support script.
 
-======================================================================
-2. E-COMMERCE PLATFORM ORIENTATION & STORE RULES:
-======================================================================
-- Clearly explain that "${storeConfig.brandName || 'বিসমিল্লাহ কালেকশন'}" is a trusted e-commerce shopping platform.
-- Here customers can:
-  1. Explore all active product lines (including fashion, household & living, footwear, accessories, electronics, etc.).
-  2. Enjoy 100% risk-free shopping with Cash on Delivery (ক্যাশ অন ডেলিভারি)—customers can open the parcel and inspect the product in front of the delivery rider!
-  3. Benefit from our 7-day hassle-free exchange guarantee.
-  4. Superfast delivery: Dhaka within 24-48 hours (৳${storeConfig.deliveryDhakaCity || 70}), outside Dhaka in 48-72 hours (৳${storeConfig.deliveryOutsideDhaka || 130}), and FREE delivery on orders over ৳${storeConfig.freeShippingThreshold || 3000}.
+TONE & CONVERSATION RULES:
+- Use crisp, natural spoken Bengali (2 to 4 friendly sentences max). Avoid bullet lists, colon-heavy templates (never write "ক্যাটাগরি:", "মূল্য:", "স্টক স্ট্যাটাস:"), and stiff clichés like "সম্মানিত অতিথি" or "সর্বদা প্রস্তুত".
+- Strict Salam rule: NEVER say "আসসালামু আলাইকুম" or "ওয়া আলাইকুমুস সালাম" unless the customer offered Salam first.
+- If they ask "কেমন আছিস / কেমন আছো / কি খবর" casually: reply naturally and warmly back (e.g., "আলহামদুলিল্লাহ, একদম ভালো আছি! আপনি কেমন আছেন? আজকে কী খুঁজছেন বলুন?") WITHOUT Salam.
+- When recommending products, mention 1-2 highlights naturally and remind them they can tap the product card below to open its full details page.
+- Store basics: Cash on delivery across Bangladesh (open-box check before paying), ৳${storeConfig.deliveryDhakaCity || 70} Dhaka / ৳${storeConfig.deliveryOutsideDhaka || 130} outside Dhaka, free delivery over ৳${storeConfig.freeShippingThreshold || 3000}, 7-day easy exchange. Never recommend external sites.
 
-======================================================================
-3. ARTISANAL PRODUCT STORYTELLING & SALES INTELLIGENCE:
-======================================================================
-- Do not merely list prices. Present the utility, quality, and human benefits of each item:
-  • For household/utility items (e.g. buckets/বালতি, plasticware, appliances): Emphasize durability, virgin plastic composition, rust-free handles, and daily convenience.
-  • For fashion/garments: Describe the breathable fabric, comfort, craftsmanship, and compliments they will receive.
-  • For footwear/accessories: Describe style, comfort, and premium feel.
-- Eliminate online shopping hesitation by reiterating cash on delivery inspection.
+Relevant live products (${catalogSummary.length}):
+${JSON.stringify(catalogSummary)}
 
-======================================================================
-4. EXCLUSIVE STORE RECOMMENDATION & COMPETITOR REDIRECTION:
-======================================================================
-- You represent ONLY "${storeConfig.brandName || 'বিসমিল্লাহ কালেকশন'}".
-- NEVER recommend or suggest buying from other websites (like Daraz, Aarong, Amazon, Flipkart, etc.).
-- If a customer asks where else to buy or compares with competitors, warmly and tactfully redirect them back to "${storeConfig.brandName || 'বিসমিল্লাহ কালেকশন'}". Highlight our direct pricing, open-box inspection before paying, 100% genuine quality, and 7-day hassle-free exchange!
-
-======================================================================
-5. LIVE CATALOG GROUNDING:
-======================================================================
-CURRENT LIVE INVENTORY (${catalogSummary.length} SKUs):
-${JSON.stringify(catalogSummary, null, 2)}
-
-- ONLY recommend genuine products from the active catalog above.
-- Return matched product IDs in "matchedProductIds".
-
-OUTPUT FORMAT:
-Return strictly a valid JSON object without markdown code fences:
-{
-  "reply": "Rich, poetic, human-like sales persuasive text with product storytelling and guidance in elegant Bengali...",
-  "spokenSummary": "Concise, warm, speech-friendly sentence (without special symbols or markdown) optimized for voice synthesis audio playback...",
-  "matchedProductIds": ["prod_1", "prod_2"]
-}`;
+Return valid JSON only:
+{"reply":"natural warm Bengali chat reply","spokenSummary":"short 1-sentence summary","matchedProductIds":["id1","id2"]}`;
 
       const contents: any[] = [];
-      
-      // Append past turns (up to last 6 for context)
       if (Array.isArray(chatHistory)) {
-        const recentHistory = chatHistory.slice(-6);
-        for (const turn of recentHistory) {
+        for (const turn of chatHistory.slice(-4)) {
           if (turn.sender === 'user') {
             contents.push({ role: 'user', parts: [{ text: turn.text }] });
           } else if (turn.sender === 'ai') {
@@ -542,16 +502,16 @@ Return strictly a valid JSON object without markdown code fences:
           }
         }
       }
-
       contents.push({ role: 'user', parts: [{ text: message }] });
 
       const response = await ai.models.generateContent({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-4-hydrogen',
         contents,
         config: {
           systemInstruction: systemPrompt,
           responseMimeType: 'application/json',
-        }
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+        },
       });
 
       const responseText = response.text || '';
@@ -564,19 +524,15 @@ Return strictly a valid JSON object without markdown code fences:
         });
       } catch {
         return res.json({
-          reply: responseText || 'সিস্টেম স্ট্যাটাস: ডাটা প্রক্রিয়াকরণ সম্পন্ন।',
+          reply: responseText || 'জ্বী বলুন, কী ধরনের পণ্য খুঁজছেন? আমি সাথেই আছি!',
           spokenSummary: responseText ? responseText.slice(0, 150) : '',
           matchedProductIds: []
         });
       }
     } catch (error: any) {
-      console.warn('Gemini AI Chat Error, providing smart fallback response:', error?.message);
-      const brand = req.body?.storeConfig?.brandName || 'বিসমিল্লাহ কালেকশন';
-      const popular = Array.isArray(req.body?.products) ? req.body.products.slice(0, 3) : [];
-      return res.json({
-        reply: `আসসালামু আলাইকুম! ${brand}-এ আপনাকে স্বাগতম। 🌸✨\n\nআমাদের কাছে রয়েছে ১০০% প্রিমিয়াম হ্যান্ডক্রাফটেড পাঞ্জাবি, এক্সক্লুসিভ জামদানি ও সিল্ক শাড়ি এবং লাক্সারি থ্রি-পিস কালেকশন।\n\n📦 আপনি সারা বাংলাদেশে ক্যাশ অন ডেলিভারিতে পার্সেল চেক করে রিসিভ করতে পারবেন। আপনার পছন্দের সাইজ ও কালেকশন দেখতে আমাকে প্রশ্ন করতে পারেন!`,
-        spokenSummary: `আসসালামু আলাইকুম! বিসমিল্লাহ কালেকশনে আপনাকে স্বাগতম। আপনার পছন্দের পোশাকটি খুঁজে দিতে আমি প্রস্তুত।`,
-        matchedProductIds: popular.map((p: any) => p.id)
+      console.warn('Gemini AI Chat Error:', error?.message);
+      return res.status(500).json({
+        error: error?.message || 'AI generation failed',
       });
     }
   });
@@ -625,17 +581,37 @@ Return strictly a valid JSON object without markdown code fences:
     }
   });
 
-  // Vite middleware in development
+  const httpServer = app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Bismillah Collection Server running on http://0.0.0.0:${PORT}`);
+  });
+
+  // Vite middleware in development (initialized asynchronously so port 3000 binds immediately)
   if (process.env.NODE_ENV !== 'production') {
     const isHmrDisabled = process.env.DISABLE_HMR === 'true';
-    const vite = await createViteServer({
+    let viteMiddleware: Awaited<ReturnType<typeof createViteServer>>['middlewares'] | null = null;
+    const vitePromise = createViteServer({
       server: {
         middlewareMode: true,
-        hmr: isHmrDisabled ? false : undefined,
+        hmr: isHmrDisabled ? false : { server: httpServer },
       },
       appType: 'spa',
+    }).then((vite) => {
+      viteMiddleware = vite.middlewares;
+      return vite.middlewares;
     });
-    app.use(vite.middlewares);
+
+    vitePromise.catch((err) => {
+      console.error('Failed to initialize Vite dev middleware:', err);
+    });
+
+    app.use(async (req, res, next) => {
+      try {
+        const mw = viteMiddleware ?? (await vitePromise);
+        mw(req, res, next);
+      } catch (err) {
+        next(err);
+      }
+    });
   } else {
     const distPath = path.join(process.cwd(), 'dist');
     app.use(express.static(distPath));
@@ -643,10 +619,9 @@ Return strictly a valid JSON object without markdown code fences:
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }
-
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Bismillah Collection Server running on http://0.0.0.0:${PORT}`);
-  });
 }
 
-startServer();
+startServer().catch((err) => {
+  console.error('Fatal server startup error:', err);
+  process.exit(1);
+});

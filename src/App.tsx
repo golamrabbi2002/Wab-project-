@@ -20,6 +20,13 @@ import { OrderTrackingModal } from './components/OrderTrackingModal';
 import { SizeGuideModal } from './components/SizeGuideModal';
 import { AiShoppingAssistant } from './components/AiShoppingAssistant';
 import { AmazonStorefrontView } from './components/AmazonStorefrontView';
+import { CategoryPageView } from './components/CategoryPageView';
+import {
+  parseCategorySlugFromUrl,
+  getCategoryMeta,
+  getAllCategoryCards,
+  categoryToSlug,
+} from './utils/categoryConfig';
 import { generateStoreJsonLd } from './services/seoKeywords';
 import { SecurityService } from './services/securityService';
 import {
@@ -121,10 +128,23 @@ export const App: React.FC = () => {
     return () => clearInterval(timer);
   }, [adminLockoutSec]);
 
-  // Filter & Search
-  const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  // Filter, Category Route & Search
+  const initialCategorySlug = parseCategorySlugFromUrl();
+  const [activeCategorySlug, setActiveCategorySlug] = useState<string | null>(initialCategorySlug);
+  const [selectedCategory, setSelectedCategory] = useState<string>(() =>
+    initialCategorySlug ? getCategoryMeta(initialCategorySlug).categoryKey : 'All'
+  );
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc' | 'rating' | 'newest'>('featured');
+  const [recentlyViewedIds, setRecentlyViewedIds] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem('bismillah_recently_viewed');
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
 
   // Modals & Drawers
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -232,6 +252,14 @@ export const App: React.FC = () => {
         setView('admin');
       } else {
         setView('storefront');
+        const slug = parseCategorySlugFromUrl();
+        setActiveCategorySlug(slug);
+        if (slug) {
+          const meta = getCategoryMeta(slug, storageService.getProducts());
+          setSelectedCategory(meta.categoryKey);
+        } else {
+          setSelectedCategory('All');
+        }
       }
     };
 
@@ -294,8 +322,38 @@ export const App: React.FC = () => {
       window.location.hash = '';
     }
     setView('storefront');
+    setActiveCategorySlug(null);
+    setSelectedCategory('All');
+    setSearchQuery('');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  const navigateToCategory = useCallback((slugOrCategory: string) => {
+    const slug = categoryToSlug(slugOrCategory);
+    const meta = getCategoryMeta(slug, storageService.getProducts());
+    try {
+      window.history.pushState({}, '', `/category/${slug}`);
+    } catch {
+      window.location.hash = `#/category/${slug}`;
+    }
+    setView('storefront');
+    setActiveCategorySlug(slug);
+    setSelectedCategory(meta.categoryKey);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleOpenQuickView = useCallback((p: Product) => {
+    setQuickViewProduct(p);
+    setRecentlyViewedIds((prev) => {
+      const next = [p.id, ...prev.filter((id) => id !== p.id)].slice(0, 8);
+      try {
+        localStorage.setItem('bismillah_recently_viewed', JSON.stringify(next));
+      } catch {
+        // Ignore localStorage quota issues
+      }
+      return next;
+    });
+  }, []);
 
   // Cart Operations
   const handleAddToCart = (product: Product, size: string, quantity = 1) => {
@@ -679,6 +737,16 @@ export const App: React.FC = () => {
   // PUBLIC STOREFRONT VIEW (/)
   // -------------------------------------------------------------
   const currentTheme = config.storefrontTheme || 'amazon';
+  const recentlyViewedProducts = recentlyViewedIds
+    .map((id) => products.find((p) => p.id === id))
+    .filter((p): p is Product => Boolean(p));
+
+  const classicCategoryCards = getAllCategoryCards(products);
+  const classicFeaturedProducts = (
+    products.filter((p) => p.featured).length >= 8
+      ? products.filter((p) => p.featured)
+      : products
+  ).slice(0, 8);
 
   const handleSwitchTheme = (theme: 'amazon' | 'classic') => {
     const updated = { ...config, storefrontTheme: theme };
@@ -698,11 +766,10 @@ export const App: React.FC = () => {
           wishlistCount={currentCustomer?.wishlist?.length || 0}
           customer={currentCustomer}
           selectedCategory={selectedCategory}
-          onSelectCategory={(cat) => {
-            setSelectedCategory(cat);
-            const el = document.getElementById('amazon-deals-grid');
-            if (el) el.scrollIntoView({ behavior: 'smooth' });
-          }}
+          activeCategorySlug={activeCategorySlug}
+          onSelectCategory={(cat) => navigateToCategory(cat)}
+          onNavigateHome={navigateToStorefront}
+          onNavigateCategory={navigateToCategory}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           onOpenCart={() => setIsCartOpen(true)}
@@ -710,10 +777,11 @@ export const App: React.FC = () => {
           onOpenWishlist={() => (currentCustomer ? setIsCustomerAccountOpen(true) : setIsAuthModalOpen(true))}
           onOpenOrderTracking={() => setIsOrderTrackingOpen(true)}
           onOpenSizeGuide={() => setIsSizeGuideOpen(true)}
-          onQuickView={(p) => setQuickViewProduct(p)}
+          onQuickView={handleOpenQuickView}
           onAddToCart={(p, size) => handleAddToCart(p, size || p.sizes?.[0] || 'Standard', 1)}
           onToggleWishlist={handleToggleWishlist}
           wishlist={currentCustomer?.wishlist || []}
+          recentlyViewedProducts={recentlyViewedProducts}
           onOpenAiAssistant={() => setIsAiModalOpen(true)}
           onSwitchTheme={handleSwitchTheme}
         />
@@ -733,85 +801,174 @@ export const App: React.FC = () => {
             onOpenWishlist={() => (currentCustomer ? setIsCustomerAccountOpen(true) : setIsAuthModalOpen(true))}
             onOpenOrderTracking={() => setIsOrderTrackingOpen(true)}
             onOpenSizeGuide={() => setIsSizeGuideOpen(true)}
-            onSelectCategory={(cat) => {
-              setSelectedCategory(cat);
-              const el = document.getElementById('shop') || document.getElementById('catalog-section');
-              if (el) el.scrollIntoView({ behavior: 'smooth' });
-            }}
-            onCategorySelect={(cat) => {
-              setSelectedCategory(cat);
-              const el = document.getElementById('shop') || document.getElementById('catalog-section');
-              if (el) el.scrollIntoView({ behavior: 'smooth' });
-            }}
-            selectedCategory={selectedCategory}
+            onNavigateHome={navigateToStorefront}
+            onSelectCategory={(cat) => navigateToCategory(cat)}
+            onCategorySelect={(cat) => navigateToCategory(cat)}
+            selectedCategory={activeCategorySlug ? selectedCategory : 'Home'}
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
           />
 
-          {/* Hero Banner */}
-          <HeroBanner
-            config={config}
-            onExplore={() => {
-              const el = document.getElementById('shop') || document.getElementById('catalog-section');
-              if (el) el.scrollIntoView({ behavior: 'smooth' });
-            }}
-            onExploreClick={() => {
-              const el = document.getElementById('shop') || document.getElementById('catalog-section');
-              if (el) el.scrollIntoView({ behavior: 'smooth' });
-            }}
-            onSignIn={() => (currentCustomer ? setIsCustomerAccountOpen(true) : setIsAuthModalOpen(true))}
-          />
+          {activeCategorySlug !== null || searchQuery.trim().length > 0 ? (
+            <main className="flex-1">
+              <CategoryPageView
+                categorySlug={activeCategorySlug || 'all'}
+                products={products}
+                config={config}
+                searchQuery={searchQuery}
+                onSearchChange={setSearchQuery}
+                onNavigateHome={navigateToStorefront}
+                onNavigateCategory={navigateToCategory}
+                onQuickView={handleOpenQuickView}
+                onAddToCart={(p, size) => handleAddToCart(p, size || p.sizes?.[0] || 'Standard', 1)}
+                onToggleWishlist={handleToggleWishlist}
+                wishlist={currentCustomer?.wishlist || []}
+                recentlyViewedProducts={recentlyViewedProducts}
+                theme="classic"
+              />
+            </main>
+          ) : (
+            <>
+              {/* Hero Banner */}
+              <HeroBanner
+                config={config}
+                onExplore={() => navigateToCategory('all')}
+                onExploreClick={() => navigateToCategory('all')}
+                onSignIn={() => (currentCustomer ? setIsCustomerAccountOpen(true) : setIsAuthModalOpen(true))}
+                isSignedIn={Boolean(currentCustomer)}
+              />
 
-          {/* Main Catalogue Section */}
-          <main id="shop" className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-16">
-            {/* Curated Capsule Feature Strip */}
-            <div className="mb-12 bg-white rounded-2xl p-6 sm:p-8 border border-neutral-200/80 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6">
-              <div className="space-y-1">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-amber-800">
-                  Autumn / Winter Capsule
-                </span>
-                <h3 className="font-serif text-xl sm:text-2xl font-bold text-neutral-950">
-                  Quiet Luxury, Architectural Tailoring
-                </h3>
-                <p className="text-xs text-neutral-600 max-w-xl leading-relaxed">
-                  Explore pure organic wools, raw silks, and structural silhouettes meticulously crafted in limited atelier batches.
-                </p>
-              </div>
+              {/* Main Home Catalogue Section (Category Pages Hub + Curated Highlights) */}
+              <main id="shop" className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-14">
+                {/* Curated Capsule Feature Strip */}
+                <div className="bg-white rounded-2xl p-6 sm:p-8 border border-neutral-200/80 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6">
+                  <div className="space-y-1">
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-amber-800">
+                      Autumn / Winter Capsule
+                    </span>
+                    <h3 className="font-serif text-xl sm:text-2xl font-bold text-neutral-950">
+                      Quiet Luxury, Architectural Tailoring
+                    </h3>
+                    <p className="text-xs text-neutral-600 max-w-xl leading-relaxed">
+                      Explore pure organic wools, raw silks, and structural silhouettes meticulously crafted in limited atelier batches.
+                    </p>
+                  </div>
 
-              <div className="flex items-center gap-3 shrink-0">
-                <div className="text-right hidden sm:block">
-                  <span className="text-[11px] font-mono text-neutral-400 block">Complimentary Shipping</span>
-                  <span className="text-xs font-bold text-neutral-900">Orders over {config.currencySymbol}{config.freeShippingThreshold}</span>
+                  <div className="flex items-center gap-3 shrink-0">
+                    <div className="text-right hidden sm:block">
+                      <span className="text-[11px] font-mono text-neutral-400 block">Complimentary Shipping</span>
+                      <span className="text-xs font-bold text-neutral-900">Orders over {config.currencySymbol}{config.freeShippingThreshold}</span>
+                    </div>
+                    <button
+                      onClick={() => navigateToCategory('bestsellers')}
+                      className="px-5 py-3 bg-neutral-950 hover:bg-neutral-800 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-md active:scale-98 flex items-center gap-2"
+                    >
+                      <span>View Latest Drop</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
-                <button
-                  onClick={() => {
-                    setSelectedCategory('All');
-                    setSortBy('newest');
-                  }}
-                  className="px-5 py-3 bg-neutral-950 hover:bg-neutral-800 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-md active:scale-98 flex items-center gap-2"
-                >
-                  <span>View Latest Drop</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
 
-            {/* Product Grid with Filters, Search, and Sorting */}
-            <ProductGrid
-              products={products}
-              config={config}
-              selectedCategory={selectedCategory}
-              onSelectCategory={setSelectedCategory}
-              searchQuery={searchQuery}
-              onSearchChange={setSearchQuery}
-              sortBy={sortBy}
-              onSortChange={setSortBy}
-              onQuickView={(p) => setQuickViewProduct(p)}
-              onAddToCart={handleAddToCart}
-              onToggleWishlist={handleToggleWishlist}
-              wishlist={currentCustomer?.wishlist || []}
-            />
-          </main>
+                {/* Dedicated Category Pages Directory Hub */}
+                <section>
+                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
+                    <div>
+                      <span className="text-[11px] font-bold uppercase tracking-widest text-amber-800">
+                        Category Pages • আলাদা আলাদা পেজ
+                      </span>
+                      <h2 className="font-serif text-2xl sm:text-3xl font-bold text-neutral-950 mt-1">
+                        পছন্দের ক্যাটাগরির ডেডিকেটেড পেজে প্রবেশ করুন
+                      </h2>
+                    </div>
+                    <button
+                      onClick={() => navigateToCategory('all')}
+                      className="text-xs font-bold text-neutral-800 hover:text-amber-800 flex items-center gap-1 self-start sm:self-auto"
+                    >
+                      <span>সকল পণ্যের পূর্ণ ক্যাটালগ</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+                    {classicCategoryCards.map((cat) => (
+                      <button
+                        key={cat.slug}
+                        onClick={() => navigateToCategory(cat.slug)}
+                        className="group text-left bg-white rounded-2xl border border-neutral-200/80 overflow-hidden shadow-sm hover:shadow-xl hover:border-neutral-400 transition-all flex flex-col"
+                      >
+                        <div className="aspect-[4/3] w-full bg-neutral-100 overflow-hidden relative">
+                          {cat.thumbnail ? (
+                            <img
+                              src={cat.thumbnail}
+                              alt={cat.titleBn}
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                            />
+                          ) : null}
+                          <span className="absolute top-2 left-2 bg-neutral-950/85 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                            {cat.count} টি পণ্য
+                          </span>
+                        </div>
+                        <div className="p-3.5 flex-1 flex flex-col justify-between gap-1.5">
+                          <div>
+                            <div className="text-sm font-bold text-neutral-950 group-hover:text-amber-800 transition-colors line-clamp-1">
+                              {cat.featuredIcon} {cat.titleEn}
+                            </div>
+                            <div className="text-[11px] text-neutral-500 line-clamp-1">
+                              {cat.titleBn}
+                            </div>
+                          </div>
+                          <div className="flex items-center justify-between pt-1.5 border-t border-neutral-100 text-[11px]">
+                            <span className="font-semibold text-neutral-700">
+                              শুরু ৳{cat.minPrice.toLocaleString('en-BD')}
+                            </span>
+                            <span className="font-bold text-neutral-950 group-hover:translate-x-0.5 transition-transform">
+                              দেখুন →
+                            </span>
+                          </div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </section>
+
+                {/* Curated Top 8 Highlights (Instead of dumping 100 items on Home) */}
+                <section>
+                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
+                    <div>
+                      <span className="text-[11px] font-bold uppercase tracking-widest text-amber-800">
+                        Curated Highlights
+                      </span>
+                      <h2 className="font-serif text-2xl sm:text-3xl font-bold text-neutral-950 mt-1">
+                        সেরা বাছাইকৃত কালেকশন
+                      </h2>
+                    </div>
+                    <button
+                      onClick={() => navigateToCategory('all')}
+                      className="px-4 py-2 bg-neutral-950 hover:bg-neutral-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 self-start sm:self-auto"
+                    >
+                      <span>সব {products.length}টি পণ্য দেখুন</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  <ProductGrid
+                    products={classicFeaturedProducts}
+                    config={config}
+                    selectedCategory="All"
+                    onSelectCategory={(cat) => navigateToCategory(cat)}
+                    searchQuery=""
+                    onSearchChange={setSearchQuery}
+                    sortBy={sortBy}
+                    onSortChange={setSortBy}
+                    onQuickView={handleOpenQuickView}
+                    onAddToCart={handleAddToCart}
+                    onToggleWishlist={handleToggleWishlist}
+                    wishlist={currentCustomer?.wishlist || []}
+                  />
+                </section>
+              </main>
+            </>
+          )}
 
           {/* Footer */}
           <Footer
@@ -846,10 +1003,11 @@ export const App: React.FC = () => {
       <AiShoppingAssistant
         products={products}
         config={config}
-        onQuickViewProduct={(p) => setQuickViewProduct(p)}
+        onQuickViewProduct={handleOpenQuickView}
         onAddToCart={(p, size) => handleAddToCart(p, size || p.sizes?.[0] || 'Standard', 1)}
         onOpenOrderTracking={() => setIsOrderTrackingOpen(true)}
         onOpenSizeGuide={() => setIsSizeGuideOpen(true)}
+        onNavigateCategory={navigateToCategory}
         isOpenExternal={isAiModalOpen}
         onCloseExternal={() => setIsAiModalOpen(false)}
       />

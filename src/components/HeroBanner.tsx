@@ -7,6 +7,7 @@ interface HeroBannerProps {
   onExplore?: () => void;
   onExploreClick?: () => void;
   onSignIn?: () => void;
+  isSignedIn?: boolean;
 }
 
 export const HeroBanner: React.FC<HeroBannerProps> = ({
@@ -14,6 +15,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   onExplore,
   onExploreClick,
   onSignIn,
+  isSignedIn = false,
 }) => {
   const bgImage =
     config.heroImage ||
@@ -67,12 +69,14 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               <ArrowDown className="w-4 h-4 transition-transform group-hover:translate-y-0.5" />
             </button>
 
-            <button
-              onClick={() => onSignIn?.()}
-              className="px-7 py-4 bg-white/10 hover:bg-white/20 text-white font-semibold text-xs tracking-widest uppercase rounded-sm backdrop-blur-md border border-white/20 transition-all"
-            >
-              Member Sign-In / Rewards
-            </button>
+            {!isSignedIn && (
+              <button
+                onClick={() => onSignIn?.()}
+                className="px-7 py-4 bg-white/10 hover:bg-white/20 text-white font-semibold text-xs tracking-widest uppercase rounded-sm backdrop-blur-md border border-white/20 transition-all"
+              >
+                Member Sign-In / Rewards
+              </button>
+            )}
           </div>
         </div>
       </div>

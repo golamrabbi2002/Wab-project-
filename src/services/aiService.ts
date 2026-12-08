@@ -1,4 +1,5 @@
 import { Product, StoreConfig } from '../types';
+import { categoryToSlug } from '../utils/categoryConfig';
 
 export interface ChatMessage {
   id: string;
@@ -12,9 +13,10 @@ export interface ChatMessage {
 
 export class AiShoppingService {
   /**
-   * Main query method that connects to the server-side Gemini API,
-   * falls back to direct client-side Gemini API (for Netlify/static hosting),
-   * and falls back to a 100% universal client knowledge base.
+   * High-speed query pipeline:
+   * 1. Instant local human response for greetings, small-talk, delivery/return/contact FAQs (< 5ms).
+   * 2. Compact payload + 3.5s timeout to /api/ai/chat for deeper product/advice questions.
+   * 3. Warm, natural human-like client fallback if backend key is absent or slow.
    */
   static async queryAssistant(
     userMessage: string,
@@ -25,27 +27,60 @@ export class AiShoppingService {
     const trimmed = userMessage.trim();
     if (!trimmed) {
       return {
-        text: 'অনুগ্রহ করে আপনার প্রয়োজনীয় পণ্য বা কোনো প্রশ্ন বলুন বা লিখুন।',
-        spokenSummary: 'অনুগ্রহ করে আপনার পছন্দের পণ্যের কথা বলুন।',
+        text: 'জ্বী বলুন, কী খুঁজছেন বা কী জানতে চান? নির্দ্বিধায় লিখুন।',
+        spokenSummary: 'বলুন কী জানতে চান?',
         matchedProducts: [],
       };
     }
 
-    // 1. Try server-side Gemini API proxy route first (when running on Express/Full-Stack)
+    // 1. Instant fast-path for pure conversational / policy intents (0ms delay!)
+    if (this.isInstantConversationalOrFaq(trimmed)) {
+      return this.localKnowledgeAssistant(trimmed, products, storeConfig);
+    }
+
+    // 2. Server-side Gemini API proxy with compact product subset & 3.5s latency cap
     try {
+      const relevantSubset = this.findRelevantProducts(trimmed, products);
+      const compactProducts = (
+        relevantSubset.length > 0 ? relevantSubset : products.slice(0, 12)
+      )
+        .slice(0, 15)
+        .map((p) => ({
+          id: p.id,
+          title: p.title,
+          category: p.category,
+          price: p.price,
+          originalPrice: p.originalPrice,
+          stock: p.stock,
+          sizes: p.sizes,
+          material: p.material,
+        }));
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 3500);
+
       const response = await fetch('/api/ai/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
           message: trimmed,
-          chatHistory: history.slice(-6).map((h) => ({
+          chatHistory: history.slice(-4).map((h) => ({
             sender: h.sender,
             text: h.text,
           })),
-          products,
-          storeConfig,
+          products: compactProducts,
+          storeConfig: {
+            brandName: storeConfig.brandName,
+            aiBotName: storeConfig.aiBotName,
+            deliveryDhakaCity: storeConfig.deliveryDhakaCity,
+            deliveryOutsideDhaka: storeConfig.deliveryOutsideDhaka,
+            freeShippingThreshold: storeConfig.freeShippingThreshold,
+            currencySymbol: storeConfig.currencySymbol,
+          },
         }),
       });
+      clearTimeout(timeoutId);
 
       if (response.ok) {
         const data = await response.json();
@@ -55,101 +90,49 @@ export class AiShoppingService {
           return {
             text: data.reply,
             spokenSummary: data.spokenSummary || this.cleanTextForVoice(data.reply).slice(0, 160),
-            matchedProducts: matched.length > 0 ? matched : this.findRelevantProducts(trimmed, products),
+            matchedProducts: matched.length > 0 ? matched : relevantSubset.slice(0, 4),
             actionPills: this.generateActionPills(trimmed, products),
           };
         }
       }
     } catch {
-      // Backend not running (e.g. Netlify static hosting)
+      // Timeout (>3.5s) or server key unavailable -> instant natural fallback
     }
 
-    // 2. Direct Client-side Gemini API Call (Guarantees true AI on Netlify / Static hosting)
-    const clientApiKey = (storeConfig.geminiApiKey && typeof storeConfig.geminiApiKey === 'string' && storeConfig.geminiApiKey.trim())
-      ? storeConfig.geminiApiKey.trim()
-      : (import.meta as any).env?.VITE_GEMINI_API_KEY;
-
-    if (clientApiKey) {
-      try {
-        const brand = storeConfig.brandName || 'বিসমিল্লাহ কালেকশন';
-        const catalogBrief = products.map((p) => ({
-          id: p.id,
-          title: p.title,
-          category: p.category,
-          price: p.price,
-          originalPrice: p.originalPrice,
-          stock: p.stock,
-          material: p.material || '',
-          description: p.description ? p.description.slice(0, 180) : '',
-        }));
-
-        const systemPrompt = `You are the master intelligent Bengali AI sales consultant and customer advisor for "${brand}".
-Current Live Catalog Inventory (${catalogBrief.length} items):
-${JSON.stringify(catalogBrief, null, 2)}
-
-Store Policies & Identity:
-- Shop Name: "${brand}" (বিসমিল্লাহ কালেকশন)
-- Cash on delivery available across all 64 districts of Bangladesh.
-- 100% Open Box Inspection: Customers can inspect the product in front of the delivery rider before paying.
-- Delivery charge: Inside Dhaka ৳${storeConfig.deliveryDhakaCity || 70}, Outside Dhaka ৳${storeConfig.deliveryOutsideDhaka || 130}.
-- Free delivery on orders above ৳${storeConfig.freeShippingThreshold || 3000}.
-- 7 days easy return/exchange policy.
-
-CRITICAL BEHAVIOR & RECOMMENDATION DIRECTIVES:
-1. EXCLUSIVE STORE PROMOTION: You represent ONLY "${brand}". NEVER suggest, mention, or recommend buying from external websites or marketplaces (like Daraz, Aarong, Amazon, Flipkart, etc.).
-   - If a customer asks "অন্য কোন ওয়েবসাইট থেকে কিনলে ভালো হবে?" or "অন্য কোথাও কি কম দামে পাব?", politely and skillfully redirect them back to "${brand}". Highlight our authentic quality, direct manufacturer price, 100% cash on delivery with open box inspection, and 7-day hassle-free exchange guarantee.
-2. HUMAN WARMTH & RESPECT: Address customers with genuine warmth (ভাইয়া / আপু / সম্মানিত অতিথি). If they offer salam (আসসালামু আলাইকুম), reply warmly (ওয়া আলাইকুমুস সালাম ওয়া রাহমাতুল্লাহি ওয়া বারাকাতুহু).
-3. CATALOG GROUNDING: Answer based strictly on the live catalog above. Quote exact prices (৳), stock status, materials, and sizes.
-4. Output strictly valid JSON without markdown code fences:
-{
-  "reply": "Warm, respectful, persuasive Bengali response...",
-  "matchedProductIds": ["id1", "id2"]
-}`;
-
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(clientApiKey)}`;
-        const geminiRes = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [
-              {
-                role: 'user',
-                parts: [{ text: `${systemPrompt}\n\nCustomer Message: "${trimmed}"` }],
-              },
-            ],
-            generationConfig: {
-              responseMimeType: 'application/json',
-            },
-          }),
-        });
-
-        if (geminiRes.ok) {
-          const geminiData = await geminiRes.json();
-          const rawText = geminiData?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (rawText) {
-            const parsed = JSON.parse(rawText);
-            const matchedIds: string[] = Array.isArray(parsed.matchedProductIds) ? parsed.matchedProductIds : [];
-            const matched = products.filter((p) => matchedIds.includes(p.id));
-            return {
-              text: parsed.reply || rawText,
-              spokenSummary: parsed.spokenSummary || this.cleanTextForVoice(parsed.reply || rawText).slice(0, 160),
-              matchedProducts: matched.length > 0 ? matched : this.findRelevantProducts(trimmed, products),
-              actionPills: this.generateActionPills(trimmed, products),
-            };
-          }
-        }
-      } catch (clientGeminiErr) {
-        console.warn('Client direct Gemini call failed, using universal local knowledge engine:', clientGeminiErr);
-      }
-    }
-
-    // 3. Fallback: Universal Smart Knowledge Assistant (Works 100% offline & without API keys)
+    // 3. Instant Human-Like Local Assistant
     return this.localKnowledgeAssistant(trimmed, products, storeConfig);
   }
 
   /**
-   * Clean markdown asterisks, brackets, and emojis for smooth, human-like voice synthesis.
+   * Detect short greetings, small-talk, or standard FAQ queries so they respond instantaneously.
    */
+  private static isInstantConversationalOrFaq(raw: string): boolean {
+    const q = raw.toLowerCase().trim();
+    if (this.isSalamQuery(q) || this.isHowAreYouQuery(q)) return true;
+    if (
+      /^(হাই|হ্যালো|হেলো|ওহে|শুনছো|শুনছেন|hi|hello|hey|helo|hlw|নমস্কার|নমস্তে|আদাব|ধন্যবাদ|থ্যাংকস|thanks|thank you|bye|আল্লাহ হাফেজ)[!?.।,\s]*$/i.test(
+        q
+      )
+    ) {
+      return true;
+    }
+    const wordCount = q.split(/\s+/).length;
+    if (
+      wordCount <= 6 &&
+      (q.includes('ডেলিভারি') ||
+        q.includes('চার্জ') ||
+        q.includes('রিটার্ন') ||
+        q.includes('এক্সচেঞ্জ') ||
+        q.includes('নাম্বার') ||
+        q.includes('ঠিকানা') ||
+        q.includes('তুমি কে') ||
+        q.includes('তোমার নাম'))
+    ) {
+      return true;
+    }
+    return false;
+  }
+
   static cleanTextForVoice(raw: string): string {
     return (raw || '')
       .replace(/[*_#`~>\[\]\(\)\{\}\|=+]/g, ' ')
@@ -159,8 +142,84 @@ CRITICAL BEHAVIOR & RECOMMENDATION DIRECTIVES:
       .trim();
   }
 
+  private static isSalamQuery(q: string): boolean {
+    const cleaned = q.replace(/[?.,!।\-_]+/g, ' ').trim();
+    const tokens = cleaned.split(/\s+/);
+    const salamPrefixes = ['আসসালামু', 'আসসালাম', 'সালামু', 'আলাইকুম', 'ওয়ালাইকুম', 'ওয়ালাইকুম'];
+    if (salamPrefixes.some((p) => cleaned.includes(p))) return true;
+    if (tokens.some((t) => t === 'সালাম' || t === 'সালাম।')) return true;
+    if (/\b(assalam|assalamu|as-salam|salam|slam|slm)\b/i.test(cleaned)) return true;
+    return false;
+  }
+
+  private static isHowAreYouQuery(q: string): boolean {
+    const phrases = [
+      'কেমন আছেন',
+      'কেমন আছো',
+      'কেমন আছিস',
+      'কেমন আছ',
+      'কেমন চলছ',
+      'কেমন চলছে',
+      'ভালো আছিস',
+      'ভাল আছিস',
+      'ভালো আছো',
+      'ভাল আছো',
+      'ভালো আছেন',
+      'ভাল আছেন',
+      'কী খবর',
+      'কি খবর',
+      'কী অবস্থা',
+      'কি অবস্থা',
+      'সব ঠিক',
+      'kemon achis',
+      'kemon acis',
+      'kemon acho',
+      'kemon aso',
+      'kemon achen',
+      'kemon asen',
+      'valo achis',
+      'bhalo achis',
+      'valo acho',
+      'valo achen',
+      'ki khobor',
+      'ki obostha',
+      'how are you',
+      'how r u',
+      'how do you do',
+      'whats up',
+      "what's up",
+    ];
+    if (phrases.some((p) => q.includes(p))) return true;
+    if (/\b(hru|sup)\b/i.test(q)) return true;
+    return false;
+  }
+
+  private static extractBudgetNumber(query: string): number | null {
+    const bnToEn: Record<string, string> = {
+      '০': '0',
+      '১': '1',
+      '২': '2',
+      '৩': '3',
+      '৪': '4',
+      '৫': '5',
+      '৬': '6',
+      '৭': '7',
+      '৮': '8',
+      '৯': '9',
+    };
+    const normalized = query.replace(/[০-৯]/g, (d) => bnToEn[d] || d).replace(/,/g, '');
+    const hasBudgetKeyword =
+      /(বাজেট|মধ্যে|ভেতর|নিচে|দামে|কম|টাকা|budget|under|below|within|taka|tk|bdt)/i.test(normalized);
+    if (!hasBudgetKeyword) return null;
+
+    const match = normalized.match(/\b(\d{3,6})\b/);
+    if (!match) return null;
+    const value = Number(match[1]);
+    return value >= 100 && value <= 200000 ? value : null;
+  }
+
   /**
-   * Universal client knowledge engine with real-time inventory and store policy grounding.
+   * Natural, warm, human-like Bengali conversational engine.
    */
   private static localKnowledgeAssistant(
     query: string,
@@ -172,176 +231,346 @@ CRITICAL BEHAVIOR & RECOMMENDATION DIRECTIVES:
     const topStocked = products.filter((p) => (p.stock || 0) > 0);
     const popular = topStocked.length > 0 ? topStocked.slice(0, 4) : products.slice(0, 4);
 
-    // 1. Personal Inquiries & "How Are You?" Check-ins
-    if (
-      q.includes('কেমন আছেন') || q.includes('কেমন আছো') || q.includes('kemon achen') ||
-      q.includes('kemon aso') || q.includes('how are you') || q.includes('কী খবর') ||
-      q.includes('কি খবর') || q.includes('ki khobor') || q.includes('কী অবস্থা') ||
-      q.includes('ki obostha') || q.includes('ভাল আছেন') || q.includes('ভালো আছেন')
-    ) {
-      const text = `আলহামদুলিল্লাহ, মহান আল্লাহর অশেষ রহমতে আমি খুব ভালো আছি! ❤️\n\nআশা করি আপনি ও আপনার পরিবারের সকলেই সুস্থ ও সুন্দর আছেন।\n\n"${brand}"-এ আপনার প্রয়োজনীয় পণ্যটি সহজেই খুঁজে পেতে সাহায্য করতে আমি প্রস্তুত। আজ আপনার কী ধরনের পণ্য প্রয়োজন মুখে বলুন!`;
+    const hasSalam = this.isSalamQuery(q);
+    const hasHowAreYou = this.isHowAreYouQuery(q);
+    const isInformal = q.includes('আছিস') || q.includes('তুই') || q.includes('achis') || q.includes('acis');
+
+    // 1. Strict Greeting Logic: Salam ONLY when user actually offered Salam!
+    if (hasSalam && hasHowAreYou) {
+      const text = `ওয়া আলাইকুমুস সালাম! আলহামদুলিল্লাহ, আমি বেশ ভালো আছি। 😊 আপনার খবর কী, কেমন আছেন? আজ কি কোনো পাঞ্জাবি, শাড়ি বা বিশেষ কিছু দেখবেন?`;
       return {
         text,
-        spokenSummary: `আলহামদুলিল্লাহ, আমি খুব ভালো আছি। ${brand}-এ আপনার পছন্দের পণ্য খুঁজে দিতে আমি প্রস্তুত।`,
+        spokenSummary: text,
         matchedProducts: popular,
         actionPills: this.generateActionPills(query, products),
       };
     }
 
-    // 2. Religious & Cultural Greetings
-    if (
-      q.includes('সালাম') || q.includes('salam') || q.includes('assalamu') ||
-      q.includes('আসসালামু') || q.includes('assalam') || q.includes('as-salamu')
-    ) {
-      const text = `ওয়া আলাইকুমুস সালাম ওয়া রাহমাতুল্লাহি ওয়া বারাকাতুহু ভাইয়া/আপু! 🌸✨\n\n"${brand}"-এ আপনাকে আন্তরিক স্বাগতম। আমাদের এখানে আপনি সেরা মানের পণ্য, ক্যাশ অন ডেলিভারি এবং পার্সেল দেখে নেওয়ার ১০০% গ্যারান্টি সুবিধা পাবেন।\n\nআজকে আপনার জন্য কী ধরনের পণ্য দেখাব বলুন?`;
+    if (hasSalam) {
+      const text = `ওয়া আলাইকুমুস সালাম ওয়া রাহমাতুল্লাহ! 🌸 কেমন আছেন? "${brand}"-এ আপনাকে স্বাগতম—বলুন আজকে কোন ধরনের জিনিস খুঁজছেন?`;
       return {
         text,
-        spokenSummary: `ওয়া আলাইকুমুস সালাম! ${brand}-এ আপনাকে স্বাগতম। আজ আপনার জন্য কোন পণ্যটি প্রয়োজন মুখে বলুন?`,
+        spokenSummary: text,
         matchedProducts: popular,
         actionPills: this.generateActionPills(query, products),
       };
     }
 
-    if (
-      q.includes('নমস্কার') || q.includes('নমস্তে') || q.includes('প্রণাম') ||
-      q.includes('namaskar') || q.includes('namaste') || q.includes('pranam')
-    ) {
-      const text = `নমস্কার! ঈশ্বর আপনার ও আপনার পরিবারের মঙ্গল করুন। 🙏✨\n\n"${brand}"-এ আপনাকে আন্তরিক স্বাগতম। আপনার পছন্দের পণ্যটি বাছাই করতে আমি সর্বদা প্রস্তুত।`;
+    if (hasHowAreYou) {
+      const text = isInformal
+        ? `আলহামদুলিল্লাহ, একদম ফুরফুরে আছি! 😄 তোমার দিনকাল কেমন যাচ্ছে? আজকে কি নিজের জন্য কিছু দেখছ নাকি কারো গিফটের জন্য?`
+        : `আলহামদুলিল্লাহ, বেশ ভালো আছি! 😊 আশা করি আপনিও সুস্থ ও ভালো আছেন। বলুন, আজ ${brand} থেকে কী ধরনের পোশাক বা পণ্য দেখতে চাইছেন?`;
       return {
         text,
-        spokenSummary: `নমস্কার! ${brand}-এ আপনাকে স্বাগতম। আপনার পছন্দের সেরা পণ্যটি খুঁজে দিতে আমি প্রস্তুত।`,
-        matchedProducts: popular,
+        spokenSummary: text,
+        matchedProducts: [],
         actionPills: this.generateActionPills(query, products),
       };
     }
 
-    // 3. Competitor Inquiries & External Website Suggestions ("অন্য কোন ওয়েবসাইট থেকে কিনব?", "দারাজ", "অন্য কোথাও পাব?")
+    // 2. Non-Salam Cultural Greetings
     if (
-      q.includes('অন্য কোন ওয়েবসাইট') || q.includes('অন্য ওয়েবসাইট') || q.includes('দারাজ') ||
-      q.includes('daraz') || q.includes('aarong') || q.includes('আড়ং') ||
-      q.includes('অন্য দোকান') || q.includes('অন্য কোথাও') || q.includes('অন্য কোথা থেকে') ||
-      q.includes('কোথা থেকে কিনলে ভালো হবে') || q.includes('বাইরে থেকে')
+      q.includes('নমস্কার') ||
+      q.includes('নমস্তে') ||
+      q.includes('প্রণাম') ||
+      q.includes('আদাব') ||
+      q.includes('namaskar') ||
+      q.includes('namaste') ||
+      q.includes('pranam') ||
+      /\badab\b/i.test(q)
     ) {
-      const text = `ভাইয়া/আপু, আপনার সুবিধার কথা চিন্তা করেই বলছি — "${brand}" থেকে কেনাকাটা করাই আপনার জন্য সবচেয়ে নিরাপদ ও লাভজনক সিদ্ধান্ত হবে! 🛍️✨\n\nকেন অন্য কোথাও না গিয়ে ${brand} বেছে নেবেন?\n১. 📦 ১০০% ওপেন বক্স ডেলিভারি: ডেলিভারিম্যানের সামনে পার্সেল খুলে কোয়ালিটি ও সাইজ দেখে নিশ্চিত হয়ে টাকা পরিশোধ করার পূর্ণ নিশ্চয়তা।\n২. 🧵 প্রিমিয়াম ও খাঁটি কোয়ালিটি: কোনো মধ্যস্বত্বভোগী ছাড়া সরাসরি প্রস্তুতকারকের থেকে মানসম্মত কালেকশন।\n৩. 🔄 ৭ দিনের ইজি এক্সচেঞ্জ: সাইজে সমস্যা হলে কোনো রকম ঝামেলা ছাড়া এক্সচেঞ্জ সুবিধা।\n৪. 💰 সাশ্রয়ী মূল্য ও স্পেশাল অফার: সারা দেশে দ্রুততম ডেলিভারি এবং ৳${config.freeShippingThreshold || 3000}+ অর্ডারে ফ্রি ডেলিভারি!\n\nঅন্য কোনো জায়গায় ঝুঁকি না নিয়ে নিশ্চিন্তে আমাদের কালেকশন দেখুন। আপনার কী ধরনের পণ্য পছন্দ বলুন?`;
-
+      const replyGreeting = q.includes('আদাব') || /\badab\b/i.test(q) ? 'আদাব!' : 'নমস্কার!';
+      const text = `${replyGreeting} 🙏 ভালো আছেন তো? "${brand}"-এ আপনাকে স্বাগতম। আজকে কী খুঁজছেন বলুন, আমি সাথেই আছি।`;
       return {
         text,
-        spokenSummary: `${brand} থেকে কেনাকাটাই সবচেয়ে নিরাপদ। এখানে ক্যাশ অন ডেলিভারিতে চেক করে নেওয়ার সুবিধা এবং ৭ দিনের এক্সচেঞ্জ গ্যারান্টি রয়েছে।`,
-        matchedProducts: popular,
+        spokenSummary: text,
+        matchedProducts: [],
         actionPills: this.generateActionPills(query, products),
       };
     }
 
-    // 4. Delivery, Shipping, and Payment Rules
+    // 3. Casual Non-Salam Greetings (হাই, হ্যালো, Hi, Hello)
     if (
-      q.includes('ডেলিভারি') || q.includes('কুরিয়ার') || q.includes('delivery') ||
-      q.includes('চার্জ') || q.includes('ক্যাশ অন') || q.includes('cash on') ||
-      q.includes('টাকা দিতে হবে') || q.includes('পেমেন্ট') || q.includes('payment') ||
-      q.includes('বিকাশ') || q.includes('নগদ')
+      /^(হাই|হ্যালো|হেলো|ওহে|শুনছো|শুনছেন|hi|hello|hey|helo|hlw)[!?.।,\s]*$/i.test(q) ||
+      q.includes('শুভ সকাল') ||
+      q.includes('শুভ বিকাল') ||
+      q.includes('শুভ সন্ধ্যা') ||
+      q.includes('শুভ রাত্রি') ||
+      q.includes('good morning') ||
+      q.includes('good afternoon') ||
+      q.includes('good evening')
     ) {
-      const insideDhaka = config.deliveryDhakaCity || 70;
-      const outsideDhaka = config.deliveryOutsideDhaka || 130;
-      const freeLimit = config.freeShippingThreshold || 3000;
-
-      const text = `"${brand}"-এর ডেলিভারি ও পেমেন্ট নিয়মাবলী: 🚚📦\n\n• 📍 ঢাকা সিটির ভেতরে ডেলিভারি চার্জ: মাত্র ৳${insideDhaka} (২৪-৪৮ ঘণ্টায় হোম ডেলিভারি)\n• 🌍 ঢাকার বাইরে সারা দেশে ডেলিভারি চার্জ: মাত্র ৳${outsideDhaka} (২-৩ দিনে হোম ডেলিভারি)\n• 🎁 স্পেশাল অফার: ৳${freeLimit}+ অর্ডারে সারা দেশে ডেলিভারি সম্পূর্ণ ফ্রি!\n• 💵 ক্যাশ অন ডেলিভারি: পার্সেল রিসিভ করার সময় ডেলিভারিম্যানের সামনে পণ্য দেখে নেওয়ার ১০০% সুযোগ রয়েছে।\n• 📱 বিকাশ ও নগদে সরাসরি সুরক্ষিত পেমেন্ট করার সুবিধাও রয়েছে।`;
-
+      const text = `হ্যালো! 😊 "${brand}"-এ স্বাগতম। বলুন, আজ কী দেখাব আপনাকে—পাঞ্জাবি, শাড়ি, থ্রি-পিস নাকি অন্য কিছু?`;
       return {
         text,
-        spokenSummary: `ঢাকায় ডেলিভারি চার্জ ৳${insideDhaka}, ঢাকার বাইরে ৳${outsideDhaka}। ৳${freeLimit} টাকার বেশি অর্ডারে সারা দেশে ডেলিভারি সম্পূর্ণ ফ্রি।`,
-        matchedProducts: popular,
+        spokenSummary: text,
+        matchedProducts: [],
+        actionPills: this.generateActionPills(query, products),
+      };
+    }
+
+    // 4. Bot Identity Queries
+    if (
+      q.includes('তুমি কে') ||
+      q.includes('আপনি কে') ||
+      q.includes('তোমার নাম') ||
+      q.includes('আপনার নাম') ||
+      q.includes('who are you') ||
+      q.includes('your name')
+    ) {
+      const botName = config.aiBotName || 'বিসমিল্লাহ শপিং অ্যাসিস্ট্যান্ট';
+      const text = `আমি ${botName}—"${brand}"-এ আপনার ব্যক্তিগত শপিং বন্ধু! 😊 পছন্দসই পণ্য খুঁজে দেওয়া, সাইজ বা কাপড়ের মান বোঝানো কিংবা অর্ডারে সাহায্য করাই আমার কাজ।`;
+      return {
+        text,
+        spokenSummary: text,
+        matchedProducts: [],
+        actionPills: this.generateActionPills(query, products),
+      };
+    }
+
+    // 5. Thanks & Goodbye
+    if (
+      q.includes('ধন্যবাদ') ||
+      q.includes('থ্যাংক') ||
+      q.includes('thank') ||
+      q.includes('আল্লাহ হাফেজ') ||
+      q.includes('খোদা হাফেজ') ||
+      /\b(bye|goodbye|tnx|thnx)\b/i.test(q)
+    ) {
+      const text = `একদম কোনো ব্যাপার না, আপনাকেও অনেক ধন্যবাদ! ❤️ যখনই কোনো কিছুর দরকার হবে, নির্দ্বিধায় নক করবেন। ভালো থাকবেন!`;
+      return {
+        text,
+        spokenSummary: text,
+        matchedProducts: [],
         actionPills: [
-          { label: '🛍️ সব পণ্য দেখুন', action: 'browse_all' },
+          { label: '🛍️ সব পণ্য দেখুন', action: 'open_cat_all' },
           { label: '📦 অর্ডার ট্র্যাক করুন', action: 'open_tracking' },
         ],
       };
     }
 
-    // 4. Return, Size Exchange, and Quality Guarantee
+    // 6. Competitor Inquiries & External Website Redirection
     if (
-      q.includes('রিটার্ন') || q.includes('এক্সচেঞ্জ') || q.includes('ফেরত') ||
-      q.includes('সাইজ না মিললে') || q.includes('সমস্যা হলে') || q.includes('গ্যারান্টি') ||
-      q.includes('return') || q.includes('exchange')
+      q.includes('অন্য কোন ওয়েবসাইট') ||
+      q.includes('অন্য ওয়েবসাইট') ||
+      q.includes('দারাজ') ||
+      q.includes('daraz') ||
+      q.includes('aarong') ||
+      q.includes('আড়ং') ||
+      q.includes('অন্য দোকান') ||
+      q.includes('অন্য কোথাও') ||
+      q.includes('অন্য কোথা থেকে') ||
+      q.includes('কোথা থেকে কিনলে ভালো হবে') ||
+      q.includes('বাইরে থেকে')
     ) {
-      const text = `আমাদের গ্রাহক সন্তুষ্টি শতভাগ নিশ্চিত! 🛡️✨\n\n১. 📦 পার্সেল দেখে নেওয়ার সুযোগ: ডেলিভারিম্যান থাকা অবস্থায় পার্সেল খুলে চেক করে নিশ্চিন্তে রিসিভ করতে পারবেন।\n২. 🔄 ৭ দিনের ইজি এক্সচেঞ্জ: সাইজ কিংবা পণ্যে কোনো অসঙ্গতি থাকলে ৭ দিনের মধ্যে দ্রুত এক্সচেঞ্জ সুবিধা পাবেন।\n৩. 📞 সরাসরি সাপোর্ট: যে কোনো প্রয়োজনে আমাদের হেল্পলাইন বা হোয়াটসঅ্যাপে যোগাযোগ করলেই সাথে সাথে সমাধান দেওয়া হয়।`;
-
+      const text = `সত্যি বলতে, অযথা অন্য জায়গায় না ঘুরে "${brand}" থেকেই নেওয়া আপনার জন্য সবচেয়ে নিশ্চিন্ত হবে! 😊 কারণ এখানে ডেলিভারিম্যানের সামনে প্যাকেট খুলে কাপড় বা পণ্য হাতে নিয়ে চেক করে তারপর টাকা দিতে পারবেন। সাথে ৭ দিনের সহজ এক্সচেঞ্জ সুবিধা তো থাকছেই।`;
       return {
         text,
-        spokenSummary: `আমাদের সকল পণ্যে ক্যাশ অন ডেলিভারিতে চেক করে নেওয়ার সুযোগ এবং ৭ দিনের এক্সচেঞ্জ সুবিধা রয়েছে।`,
+        spokenSummary: text,
         matchedProducts: popular,
-        actionPills: [
-          { label: '🛍️ পণ্য কালেকশন', action: 'browse_all' },
-          { label: '💬 হোয়াটসঅ্যাপ সাপোর্ট', action: 'open_whatsapp' },
-        ],
-      };
-    }
-
-    // 5. Store Contact & Identity Inquiries
-    if (
-      q.includes('যোগাযোগ') || q.includes('নাম্বার') || q.includes('ফোন') ||
-      q.includes('ঠিকানা') || q.includes('contact') || q.includes('phone') ||
-      q.includes('address') || q.includes('হোয়াটসঅ্যাপ') || q.includes('whatsapp')
-    ) {
-      const phone = config.contactPhone || '01XXXXXXXXX';
-      const address = config.studioAddress || 'ঢাকা, বাংলাদেশ';
-      const text = `"${brand}"-এর অফিশিয়াল যোগাযোগের তথ্য: 📞📍\n\n• 🏢 শপ / স্টুডিও ঠিকানা: ${address}\n• ☎️ ফোন / হটলাইন: ${phone}\n• 💬 হোয়াটসঅ্যাপ: ${phone}\n• 🌐 ওয়েবসাইট: সারা বাংলাদেশে ২৪/৭ অনলাইন অর্ডার চালু রয়েছে।`;
-
-      return {
-        text,
-        spokenSummary: `${brand}-এর হটলাইন নাম্বার ${phone}। আপনি যেকোনো সময় কল বা হোয়াটসঅ্যাপে যোগাযোগ করতে পারেন।`,
-        matchedProducts: popular,
-        actionPills: [
-          { label: '💬 হোয়াটসঅ্যাপে যোগাযোগ', action: 'open_whatsapp' },
-          { label: '🛍️ সব পণ্য দেখুন', action: 'browse_all' },
-        ],
-      };
-    }
-
-    // 6. Dynamic Inventory Product Search (For ANY category: clothing, buckets, shoes, electronics, etc.)
-    const matched = this.findRelevantProducts(query, products);
-    if (matched.length > 0) {
-      const featured = matched[0];
-      const stockText = featured.stock > 0 ? `বর্তমানে ${featured.stock} টি স্টকে রয়েছে` : 'বর্তমানে সীমিত স্টকে আছে';
-      const priceText = `${config.currencySymbol || '৳'}${featured.price.toLocaleString('en-BD')}`;
-      const origPriceText = featured.originalPrice && featured.originalPrice > featured.price
-        ? ` (আগের দাম ${config.currencySymbol || '৳'}${featured.originalPrice.toLocaleString('en-BD')})`
-        : '';
-
-      const text = `আপনার পছন্দের সাথে মানানসই পণ্য পেয়েছি! ✨\n\n🏷️ ${featured.title}\n• ক্যাটাগরি: ${featured.category}\n• মূল্য: মাত্র ${priceText}${origPriceText}\n• স্টক স্ট্যাটাস: ${stockText}\n• বিবরণ: ${featured.description || 'উচ্চমানের সেরা পণ্য'}\n${featured.material ? `• উপাদান / ম্যাটেরিয়াল: ${featured.material}\n` : ''}\n📦 আমাদের এখানে ক্যাশ অন ডেলিভারিতে চেক করে নেওয়ার সুবিধা রয়েছে। আপনি কি এটি অর্ডার করতে চান?`;
-
-      return {
-        text,
-        spokenSummary: `আপনার পছন্দের পণ্য পেয়েছি: ${featured.title}, মূল্য মাত্র ${priceText}। ${stockText}। ক্যাশ অন ডেলিভারিতে অর্ডার করতে পারেন।`,
-        matchedProducts: matched.slice(0, 4),
         actionPills: this.generateActionPills(query, products),
       };
     }
 
-    // 7. General Friendly Universal Assistant Response
-    const availableCategories = Array.from(new Set(products.map((p) => p.category).filter(Boolean)));
-    const catListStr = availableCategories.length > 0 ? availableCategories.slice(0, 5).join(', ') : 'সকল আকর্ষণীয় পণ্য';
+    // 7. Offers, Deals, Discounts & Coupons
+    if (
+      q.includes('অফার') ||
+      q.includes('ডিসকাউন্ট') ||
+      q.includes('ছাড়') ||
+      q.includes('ছাড়') ||
+      q.includes('কুপন') ||
+      q.includes('discount') ||
+      q.includes('coupon') ||
+      q.includes('offer') ||
+      q.includes('deal') ||
+      q.includes('sale')
+    ) {
+      const discounted = products
+        .filter((p) => (p.originalPrice && p.originalPrice > p.price) || p.badges?.includes('Sale'))
+        .slice(0, 4);
+      const text = `হ্যাঁ, এখন বেশ কিছু পণ্যে ২০% থেকে ৩৫% পর্যন্ত দারুণ ছাড় চলছে! 🔥 আর ৳${config.freeShippingThreshold || 3000}-এর বেশি অর্ডার করলে ডেলিভারি চার্জ একদম ফ্রি। নিচের যেকোনো পণ্যে ট্যাপ করলেই ডিটেইলস দেখতে পাবেন।`;
+      return {
+        text,
+        spokenSummary: text,
+        matchedProducts: discounted.length > 0 ? discounted : popular,
+        actionPills: [
+          { label: '🔥 আজকের ডিল পেজ', action: 'open_cat_deals' },
+          { label: '⭐ বেস্টসেলার দেখুন', action: 'open_cat_bestsellers' },
+        ],
+      };
+    }
 
-    const text = `আসসালামু আলাইকুম! "${brand}"-এ আপনাকে আন্তরিক স্বাগতম। 🌸✨\n\nআমি আপনার সার্বক্ষণিক ভয়েস ও শপিং অ্যাসিস্ট্যান্ট। আমাদের স্টোরে আপনি পাবেন ${catListStr} সহ আকর্ষণীয় সব কালেকশন।\n\n📦 সুবিধা: সারা দেশে ক্যাশ অন ডেলিভারি, পার্সেল চেক করে নেওয়ার সুযোগ ও ৭ দিনের এক্সচেঞ্জ সুবিধা।\n\nআপনি কী ধরনের পণ্য খুঁজছেন মুখে বলুন বা লিখে জানান!`;
+    // 8. Delivery, Shipping, and Payment Rules
+    if (
+      q.includes('ডেলিভারি') ||
+      q.includes('কুরিয়ার') ||
+      q.includes('delivery') ||
+      q.includes('চার্জ') ||
+      q.includes('ক্যাশ অন') ||
+      q.includes('cash on') ||
+      q.includes('টাকা দিতে হবে') ||
+      q.includes('পেমেন্ট') ||
+      q.includes('payment') ||
+      q.includes('বিকাশ') ||
+      q.includes('নগদ')
+    ) {
+      const insideDhaka = config.deliveryDhakaCity || 70;
+      const outsideDhaka = config.deliveryOutsideDhaka || 130;
+      const freeLimit = config.freeShippingThreshold || 3000;
+
+      const text = `ঢাকার ভেতরে ডেলিভারি চার্জ মাত্র ৳${insideDhaka} (১-২ দিনে পৌঁছে যাবে), আর ঢাকার বাইরে সারা দেশে ৳${outsideDhaka} (২-৩ দিন)। তবে ৳${freeLimit}+ অর্ডারে ডেলিভারি চার্জ পুরোপুরি ফ্রি! 🚚 সবচেয়ে ভালো দিক হলো, ডেলিভারিম্যানের সামনে প্যাকেট খুলে দেখে তারপর ক্যাশ অন ডেলিভারিতে টাকা দিতে পারবেন।`;
+
+      return {
+        text,
+        spokenSummary: text,
+        matchedProducts: [],
+        actionPills: [
+          { label: '🛍️ সব পণ্য দেখুন', action: 'open_cat_all' },
+          { label: '📦 অর্ডার ট্র্যাক করুন', action: 'open_tracking' },
+        ],
+      };
+    }
+
+    // 9. Return, Size Exchange, and Quality Guarantee
+    if (
+      q.includes('রিটার্ন') ||
+      q.includes('এক্সচেঞ্জ') ||
+      q.includes('ফেরত') ||
+      q.includes('সাইজ না মিললে') ||
+      q.includes('সমস্যা হলে') ||
+      q.includes('গ্যারান্টি') ||
+      q.includes('return') ||
+      q.includes('exchange')
+    ) {
+      const text = `একদম টেনশন নেবেন না! ডেলিভারির সময় পার্সেল খুলে পছন্দ না হলে বা কোনো সমস্যা দেখলে সাথে সাথেই ফেরত দিতে পারবেন। তাছাড়া সাইজে ছোট-বড় হলে ৭ দিনের মধ্যে খুব সহজেই এক্সচেঞ্জ করে নেওয়ার সুযোগ আছে। 😊`;
+
+      return {
+        text,
+        spokenSummary: text,
+        matchedProducts: [],
+        actionPills: [
+          { label: '📏 সাইজ গাইড দেখুন', action: 'open_size_guide' },
+          { label: '🛍️ সব পণ্য দেখুন', action: 'open_cat_all' },
+        ],
+      };
+    }
+
+    // 10. Store Contact & Identity Inquiries
+    if (
+      q.includes('যোগাযোগ') ||
+      q.includes('নাম্বার') ||
+      q.includes('ফোন') ||
+      q.includes('ঠিকানা') ||
+      q.includes('contact') ||
+      q.includes('phone') ||
+      q.includes('address') ||
+      q.includes('হোয়াটসঅ্যাপ') ||
+      q.includes('whatsapp')
+    ) {
+      const phone = config.contactPhone || '01XXXXXXXXX';
+      const address = config.studioAddress || 'ঢাকা, বাংলাদেশ';
+      const text = `আমাদের সাথে সরাসরি কথা বলতে কল বা হোয়াটসঅ্যাপ করতে পারেন ${phone} নাম্বারে। আর আমাদের ঠিকানা হলো: ${address}। যেকোনো প্রয়োজনে নির্দ্বিধায় জানাবেন! 📞`;
+
+      return {
+        text,
+        spokenSummary: text,
+        matchedProducts: [],
+        actionPills: [
+          { label: '🛍️ সব পণ্য দেখুন', action: 'open_cat_all' },
+          { label: '📦 অর্ডার ট্র্যাক করুন', action: 'open_tracking' },
+        ],
+      };
+    }
+
+    // 11. Budget-based Product Search
+    const budgetLimit = this.extractBudgetNumber(query);
+    if (budgetLimit !== null) {
+      const relevant = this.findRelevantProducts(query, products);
+      const sourcePool = relevant.length > 0 ? relevant : products;
+      const withinBudget = sourcePool
+        .filter((p) => p.price <= budgetLimit)
+        .sort((a, b) => b.price - a.price);
+
+      if (withinBudget.length > 0) {
+        const first = withinBudget[0];
+        const text = `৳${budgetLimit.toLocaleString('en-BD')}-এর ভেতরে দারুণ ${withinBudget.length}টি অপশন পেয়েছি! যেমন '${first.title}' মাত্র ৳${first.price.toLocaleString('en-BD')}। নিচের যেকোনো কার্ডে ট্যাপ করলেই পুরো ছবি আর ডিটেইলস দেখতে পারবেন।`;
+        return {
+          text,
+          spokenSummary: text,
+          matchedProducts: withinBudget.slice(0, 4),
+          actionPills: this.generateActionPills(query, products),
+        };
+      } else {
+        const cheapest = [...sourcePool].sort((a, b) => a.price - b.price).slice(0, 3);
+        const text = `৳${budgetLimit.toLocaleString('en-BD')}-এর নিচে এই আইটেমটা আপাতত নেই, তবে এর কাছাকাছি দামেই দারুণ কিছু কালেকশন শুরু হচ্ছে ৳${cheapest[0]?.price?.toLocaleString('en-BD') || 550} থেকে। নিচে ট্যাপ করে একবার দেখে নিন!`;
+        return {
+          text,
+          spokenSummary: text,
+          matchedProducts: cheapest,
+          actionPills: this.generateActionPills(query, products),
+        };
+      }
+    }
+
+    // 12. Dynamic Inventory Product Search across all categories & synonyms
+    const matched = this.findRelevantProducts(query, products);
+    if (matched.length > 0) {
+      const featured = matched[0];
+      const priceText = `${config.currencySymbol || '৳'}${featured.price.toLocaleString('en-BD')}`;
+      const catSlug = categoryToSlug(featured.category);
+
+      const text = `জ্বী, অবশ্যই! '${featured.title}'-সহ বেশ সুন্দর কিছু কালেকশন এখন স্টকে আছে—এর দাম মাত্র ${priceText}। ${featured.material ? `তৈরি হয়েছে ${featured.material} দিয়ে। ` : ''}নিচের যেকোনো প্রোডাক্টে ট্যাপ করলেই এর পেজ ও সম্পূর্ণ ডিটেইলস খুলে যাবে!`;
+
+      return {
+        text,
+        spokenSummary: text,
+        matchedProducts: matched.slice(0, 4),
+        actionPills: [
+          { label: `📂 ${featured.category} পেজ খুলুন`, action: `open_cat_${catSlug}` },
+          ...this.generateActionPills(query, products).slice(0, 2),
+        ],
+      };
+    }
+
+    // 13. Natural Neutral Fallback (Never robotic, never forces Salam)
+    const text = `বুঝতে পারছি! 😊 তবে আরেকটু পরিষ্কার করে বলবেন কি ঠিক কোন জিনিসটা খুঁজছেন? যেমন লিখতে পারেন—"সিল্ক শাড়ি দেখাও", "১৫০০ টাকার পাঞ্জাবি", বা "ডেলিভারি চার্জ কত"। আমি এখনই খুঁজে দিচ্ছি!`;
 
     return {
       text,
-      spokenSummary: `আসসালামু আলাইকুম! ${brand}-এ আপনাকে স্বাগতম। আপনার পছন্দের পণ্য খুঁজে পেতে সরাসরি মুখে বলুন।`,
+      spokenSummary: text,
       matchedProducts: popular,
       actionPills: this.generateActionPills(query, products),
     };
   }
 
   /**
-   * Helper to find relevant products based on query tokens across all product attributes.
+   * Helper to find relevant products based on query tokens & multilingual synonyms.
    */
   private static findRelevantProducts(query: string, products: Product[]): Product[] {
     const q = query.toLowerCase().trim();
     if (!q || !products || products.length === 0) return [];
 
-    // Check exact matches or specific common keywords
+    const stopWords = new Set([
+      'আছে', 'কি', 'কী', 'কত', 'দাম', 'দেখাও', 'দেখান', 'চাই', 'পাব', 'নিব', 'নেব',
+      'মধ্যে', 'টাকা', 'টাকার', 'ভেতরে', 'একটা', 'একটি', 'ভালো', 'সেরা', 'সব',
+      'show', 'price', 'want', 'need', 'under', 'taka',
+    ]);
+
     const tokens = q
-      .replace(/[?.,!।]/g, ' ')
+      .replace(/[?.,!।৳]/g, ' ')
       .split(/\s+/)
-      .filter((t) => t.length > 1 && !['আছে', 'কি', 'কত', 'দাম', 'দেখাও', 'দেখান', 'চাই', 'পাব'].includes(t));
+      .filter((t) => t.length > 1 && !stopWords.has(t) && !/^\d+$/.test(t));
+
+    const synonymGroups: { triggers: string[]; targetCats: string[]; titleHints: string[] }[] = [
+      { triggers: ['বালতি', 'bucket', 'প্লাস্টিক', 'গৃহস্থালি', 'কিচেন', 'household', 'kitchen'], targetCats: ['household & living'], titleHints: ['বালতি', 'ডিনার', 'কিচেন', 'বোতল', 'কন্টেইনার'] },
+      { triggers: ['পাঞ্জাবি', 'পাঞ্জাবী', 'panjabi', 'punjabi', 'কাবলি', 'kabli'], targetCats: ['panjabi'], titleHints: ['পাঞ্জাবি', 'panjabi'] },
+      { triggers: ['শাড়ি', 'শাড়ি', 'saree', 'shari', 'জামদানি', 'কাতান', 'বেনারসি', 'মসলিন'], targetCats: ['saree'], titleHints: ['শাড়ি', 'জামদানি', 'কাতান', 'সিল্ক'] },
+      { triggers: ['থ্রি-পিস', 'থ্রিপিস', 'থ্রি পিস', 'three-piece', 'three piece', 'কামিজ', 'সেলোয়ার', 'salwar'], targetCats: ['three-piece'], titleHints: ['থ্রি-পিস', 'থ্রিপিস', 'লন', 'কামিজ'] },
+      { triggers: ['শার্ট', 'টি-শার্ট', 'টি শার্ট', 'টপস', 'কুর্তি', 'পোলো', 'shirt', 't-shirt', 'polo', 'tops', 'kurti'], targetCats: ['tops'], titleHints: ['শার্ট', 'পোলো', 'টপ', 'কুর্তি'] },
+      { triggers: ['প্যান্ট', 'জিন্স', 'চিনোস', 'পায়জামা', 'ট্রাউজার', 'pant', 'jeans', 'chino', 'bottoms'], targetCats: ['bottoms'], titleHints: ['প্যান্ট', 'জিন্স', 'চিনোস', 'পায়জামা'] },
+      { triggers: ['জুতো', 'জুতা', 'স্নিকার্স', 'লোফার', 'স্যান্ডেল', 'shoe', 'sneaker', 'loafer', 'sandal', 'footwear'], targetCats: ['footwear'], titleHints: ['জুতা', 'লোফার', 'স্নিকার্স', 'স্যান্ডেল'] },
+      { triggers: ['ঘড়ি', 'ওয়াচ', 'ব্যাগ', 'ওয়ালেট', 'পারফিউম', 'আতর', 'সানগ্লাস', 'বেল্ট', 'watch', 'bag', 'wallet', 'perfume', 'sunglass', 'accessories'], targetCats: ['accessories'], titleHints: ['ঘড়ি', 'ওয়ালেট', 'ব্যাগ', 'পারফিউম', 'সানগ্লাস', 'বেল্ট'] },
+    ];
 
     const scored = products.map((product) => {
       let score = 0;
@@ -352,34 +581,23 @@ CRITICAL BEHAVIOR & RECOMMENDATION DIRECTIVES:
       const material = (product.material || '').toLowerCase();
       const sku = (product.sku || '').toLowerCase();
 
-      // Full phrase match
       if (title.includes(q)) score += 50;
       if (category.includes(q)) score += 40;
 
-      // Token matches
       for (const token of tokens) {
-        if (title.includes(token)) score += 15;
-        if (category.includes(token)) score += 12;
+        if (title.includes(token)) score += 16;
+        if (category.includes(token)) score += 14;
         if (subtitle.includes(token)) score += 8;
         if (desc.includes(token)) score += 6;
         if (material.includes(token)) score += 5;
         if (sku.includes(token)) score += 20;
       }
 
-      // Keyword Synonyms (e.g. বালতি, জুতো, পাঞ্জাবি, শাড়ি)
-      if (q.includes('বালতি') || q.includes('bucket') || q.includes('প্লাস্টিক')) {
-        if (title.includes('বালতি') || category.includes('living') || category.includes('household') || desc.includes('বালতি')) {
-          score += 35;
+      for (const group of synonymGroups) {
+        if (group.triggers.some((trig) => q.includes(trig))) {
+          if (group.targetCats.some((tc) => category.includes(tc))) score += 38;
+          if (group.titleHints.some((th) => title.includes(th) || desc.includes(th))) score += 20;
         }
-      }
-      if (q.includes('পাঞ্জাবি') || q.includes('panjabi') || q.includes('punjabi')) {
-        if (title.includes('পাঞ্জাবি') || category.toLowerCase().includes('panjabi')) score += 35;
-      }
-      if (q.includes('শাড়ি') || q.includes('saree') || q.includes('shari')) {
-        if (title.includes('শাড়ি') || category.toLowerCase().includes('saree')) score += 35;
-      }
-      if (q.includes('জুতো') || q.includes('shoe') || q.includes('sneaker')) {
-        if (category.toLowerCase().includes('footwear') || title.includes('জুতো')) score += 35;
       }
 
       return { product, score };
@@ -391,22 +609,17 @@ CRITICAL BEHAVIOR & RECOMMENDATION DIRECTIVES:
       .map((item) => item.product);
   }
 
-  /**
-   * Dynamically generate actionable quick-tap suggestion pills based on live store catalog.
-   */
   private static generateActionPills(query: string, products: Product[]): { label: string; action: string }[] {
     const categories = Array.from(new Set(products.map((p) => p.category).filter(Boolean)));
     const pills: { label: string; action: string }[] = [];
 
-    // Add first 2 active store categories
     for (const cat of categories.slice(0, 2)) {
-      pills.push({ label: `✨ ${cat}`, action: `filter_${cat.toLowerCase()}` });
+      pills.push({ label: `📂 ${cat} পেজ`, action: `open_cat_${categoryToSlug(cat)}` });
     }
 
     pills.push({ label: '🚚 ডেলিভারি চার্জ কত?', action: 'ask_delivery' });
-    pills.push({ label: '🛡️ ক্যাশ অন ডেলিভারি', action: 'ask_cod' });
+    pills.push({ label: '🔥 আজকের ডিল', action: 'open_cat_deals' });
 
     return pills;
   }
 }
-

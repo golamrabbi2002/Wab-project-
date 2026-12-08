@@ -14,6 +14,7 @@ interface NavbarProps {
   onOpenSizeGuide?: () => void;
   onSelectCategory?: (cat: string) => void;
   onCategorySelect?: (cat: string) => void;
+  onNavigateHome?: () => void;
   selectedCategory?: string;
   searchQuery?: string;
   onSearchChange?: (q: string) => void;
@@ -31,6 +32,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenSizeGuide,
   onSelectCategory,
   onCategorySelect,
+  onNavigateHome,
   selectedCategory = 'All',
   searchQuery = '',
   onSearchChange,
@@ -63,7 +65,29 @@ export const Navbar: React.FC<NavbarProps> = ({
     }
   };
 
-  const categories = ['All', 'Panjabi', 'Saree', 'Three-Piece', 'Tops', 'Bottoms', 'Accessories'];
+  const desktopNavItems = [
+    { key: 'Panjabi', label: 'Panjabi' },
+    { key: 'Saree', label: 'Saree' },
+    { key: 'Three-Piece', label: 'Three-Piece' },
+    { key: 'Footwear', label: 'Footwear' },
+    { key: 'Accessories', label: 'Accessories' },
+    { key: 'Household & Living', label: 'Living' },
+    { key: 'All', label: 'All' },
+  ];
+
+  const drawerCategories = [
+    'Panjabi',
+    'Saree',
+    'Three-Piece',
+    'Tops',
+    'Bottoms',
+    'Footwear',
+    'Accessories',
+    'Household & Living',
+    'Deals',
+    'Best Sellers',
+    'All',
+  ];
 
   return (
     <>
@@ -87,8 +111,12 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div className="flex items-center gap-6">
               <button
                 onClick={() => {
-                  handleCategoryClick('All');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                  if (onNavigateHome) {
+                    onNavigateHome();
+                  } else {
+                    handleCategoryClick('All');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }
                 }}
                 className="flex items-center gap-3 text-left group"
               >
@@ -112,23 +140,31 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
             </div>
 
-            {/* Desktop Navigation Category Links - Preserved untouched for PC */}
-            <nav className="hidden md:flex items-center space-x-7 text-xs font-medium uppercase tracking-widest text-neutral-600">
-              {categories.map((cat) => (
+            {/* Desktop Navigation Category Links */}
+            <nav className="hidden md:flex items-center space-x-5 lg:space-x-6 text-xs font-medium uppercase tracking-widest text-neutral-600">
+              {onNavigateHome && (
                 <button
-                  key={cat}
-                  onClick={() => {
-                    handleCategoryClick(cat);
-                    const el = document.getElementById('shop') || document.getElementById('catalog-section');
-                    if (el) el.scrollIntoView({ behavior: 'smooth' });
-                  }}
+                  onClick={onNavigateHome}
                   className={`py-2 border-b-2 transition-all ${
-                    selectedCategory === cat
+                    selectedCategory === 'Home'
                       ? 'border-neutral-950 text-neutral-950 font-bold'
                       : 'border-transparent hover:border-neutral-400 hover:text-neutral-950'
                   }`}
                 >
-                  {cat}
+                  Home
+                </button>
+              )}
+              {desktopNavItems.map((item) => (
+                <button
+                  key={item.key}
+                  onClick={() => handleCategoryClick(item.key)}
+                  className={`py-2 border-b-2 transition-all whitespace-nowrap ${
+                    selectedCategory === item.key
+                      ? 'border-neutral-950 text-neutral-950 font-bold'
+                      : 'border-transparent hover:border-neutral-400 hover:text-neutral-950'
+                  }`}
+                >
+                  {item.label}
                 </button>
               ))}
             </nav>
@@ -311,7 +347,23 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <span>Categories</span>
               </div>
               <div className="space-y-1">
-                {categories.map((cat) => {
+                {onNavigateHome && (
+                  <button
+                    onClick={() => {
+                      onNavigateHome();
+                      setSidebarOpen(false);
+                    }}
+                    className={`w-full flex items-center justify-between px-3.5 py-2.5 text-xs font-semibold uppercase tracking-wider rounded-xl transition-all ${
+                      selectedCategory === 'Home'
+                        ? 'bg-neutral-950 text-white shadow-sm'
+                        : 'text-neutral-700 hover:bg-neutral-100/80 hover:text-neutral-950'
+                    }`}
+                  >
+                    <span>Home</span>
+                    <ChevronRight className={`w-4 h-4 transition-transform ${selectedCategory === 'Home' ? 'text-white' : 'text-neutral-400'}`} />
+                  </button>
+                )}
+                {drawerCategories.map((cat) => {
                   const isSelected = selectedCategory === cat;
                   return (
                     <button
@@ -319,8 +371,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                       onClick={() => {
                         handleCategoryClick(cat);
                         setSidebarOpen(false);
-                        const el = document.getElementById('shop') || document.getElementById('catalog-section');
-                        if (el) el.scrollIntoView({ behavior: 'smooth' });
                       }}
                       className={`w-full flex items-center justify-between px-3.5 py-2.5 text-xs font-semibold uppercase tracking-wider rounded-xl transition-all ${
                         isSelected
