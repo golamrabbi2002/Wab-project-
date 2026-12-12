@@ -3,6 +3,10 @@ import { StorageService } from './storageService';
 import { FirestoreSyncService } from './firestoreService';
 import { initialProducts, initialStoreConfig } from '../data/initialData';
 import { ImageOptimizer } from '../utils/imageOptimizer';
+import panjabiImg from '../assets/images/product_panjabi_royal_1797037768104.jpg';
+import sareeImg from '../assets/images/product_saree_jamdani_1797037767899.jpg';
+import threePieceImg from '../assets/images/product_threepiece_lawn_1797037768126.jpg';
+import shirtImg from '../assets/images/product_mens_shirts_1797037767485.jpg';
 
 export interface SystemHealthReport {
   timestamp: string;
@@ -163,7 +167,7 @@ export const SystemDoctorService = {
         wasModified = true;
       }
       if (typeof repaired.price !== 'number' || isNaN(repaired.price) || repaired.price < 0) {
-        repaired.price = 150;
+        repaired.price = 1250;
         wasModified = true;
       }
       if (!repaired.category) {
@@ -179,7 +183,7 @@ export const SystemDoctorService = {
         wasModified = true;
       }
       if (!repaired.image) {
-        repaired.image = initialProducts[i % initialProducts.length]?.image || 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?q=80&w=800&auto=format&fit=crop';
+        repaired.image = initialProducts[i % initialProducts.length]?.image || shirtImg;
         wasModified = true;
       }
 
@@ -201,7 +205,7 @@ export const SystemDoctorService = {
 
     // 3. Save back to LocalStorage & Firestore
     StorageService.saveProducts(repairedProducts);
-    fixes.push(`Verified and saved ${repairedProducts.length} clean products to local storage & cloud.`);
+    fixes.push(`Checked and saved ${repairedProducts.length} clean products to local storage & cloud.`);
 
     // 4. Force trigger UI update
     window.dispatchEvent(new CustomEvent('aura_products_updated', { detail: repairedProducts }));
@@ -232,7 +236,7 @@ export const SystemDoctorService = {
         category: 'Panjabi',
         price: 1850,
         originalPrice: 2200,
-        image: 'https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?q=80&w=800&auto=format&fit=crop',
+        image: panjabiImg,
         sizes: ['M (40)', 'L (42)', 'XL (44)', 'XXL (46)'],
         stock: 25,
         sku: `PAN-${Math.floor(1000 + Math.random() * 9000)}`,
@@ -246,7 +250,7 @@ export const SystemDoctorService = {
         category: 'Saree',
         price: 3450,
         originalPrice: 4200,
-        image: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?q=80&w=800&auto=format&fit=crop',
+        image: sareeImg,
         sizes: ['Free Size (12 Hand)'],
         stock: 12,
         sku: 'SAR-BEN-001',
@@ -260,7 +264,7 @@ export const SystemDoctorService = {
         category: 'Three-Piece',
         price: 2150,
         originalPrice: 2600,
-        image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=800&auto=format&fit=crop',
+        image: threePieceImg,
         sizes: ['Unstitched', 'Stitched M', 'Stitched L'],
         stock: 18,
         sku: 'THR-DES-002',
@@ -269,18 +273,18 @@ export const SystemDoctorService = {
         careInstructions: 'হালকা ডিটারজেন্ট দিয়ে হ্যান্ড ওয়াশ।'
       },
       Tops: {
-        title: 'Structured Egyptian Cotton Oxford Shirt',
+        title: 'এক্সিকিউটিভ পিওর ইজিপশিয়ান কটন অক্সফোর্ড শার্ট',
         subtitle: 'Signature tailored formal shirt in breathable cotton',
         category: 'Tops',
         price: 1250,
         originalPrice: 1500,
-        image: 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?q=80&w=800&auto=format&fit=crop',
+        image: shirtImg,
         sizes: ['S', 'M', 'L', 'XL'],
         stock: 30,
         sku: `SHT-${Math.floor(1000 + Math.random() * 9000)}`,
-        description: 'Crisp, lightweight Egyptian cotton shirt tailored for daily luxury and comfort.',
-        material: '100% Organic GOTS Cotton',
-        careInstructions: 'Machine wash warm, tumble dry low.'
+        description: 'Crisp, lightweight Egyptian cotton shirt tailored for daily comfort.',
+        material: '100% Fine Combed Cotton',
+        careInstructions: 'Machine wash warm, gentle iron.'
       }
     };
 
@@ -288,15 +292,15 @@ export const SystemDoctorService = {
     const newProduct: Product = {
       id: `prod-${Date.now()}`,
       title: preset.title || 'Exclusive Apparel',
-      subtitle: preset.subtitle || 'Atelier Collection',
+      subtitle: preset.subtitle || 'Bismillah Collection',
       category: (preset.category || 'Tops') as any,
       price: preset.price || 1500,
       originalPrice: preset.originalPrice || 1800,
-      image: preset.image || 'https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?q=80&w=800&auto=format&fit=crop',
+      image: preset.image || panjabiImg,
       additionalImages: [],
       sizes: preset.sizes || ['M', 'L', 'XL'],
       stock: preset.stock || 20,
-      sku: preset.sku || `AUR-${Date.now().toString().slice(-4)}`,
+      sku: preset.sku || `BIS-${Date.now().toString().slice(-4)}`,
       rating: 5.0,
       reviewsCount: 1,
       description: preset.description || 'Premium garment manufactured with highest craftsmanship standards.',

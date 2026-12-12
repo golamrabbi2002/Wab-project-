@@ -69,7 +69,7 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
     {
       title: 'Order Confirmed & Approved',
       banglaTitle: 'অর্ডার নিশ্চিত ও অনুমোদিত',
-      desc: 'অর্ডারটি গ্রহণ করা হয়েছে এবং সিস্টেম দ্বারা ভেরিফাইড',
+      desc: 'অর্ডারটি সফলভাবে গ্রহণ ও নিশ্চিত করা হয়েছে',
       status: 'Pending',
     },
     {
@@ -146,9 +146,9 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
     const city = order.shippingAddress?.city || 'Dhaka';
     switch (order.status) {
       case 'Pending':
-        return 'আউরা অলিয়ার সেন্ট্রাল স্টুডিও ও ওয়্যারহাউস (বনানী / ঢাকা)';
+        return 'বিসমিল্লাহ কালেকশন সেন্ট্রাল ওয়্যারহাউস (ধানমন্ডি / ঢাকা)';
       case 'Processing':
-        return 'আউরা ওয়্যারহাউস কোয়ালিটি কন্ট্রোল ও প্যাকিং হাব (ঢাকা)';
+        return 'বিসমিল্লাহ ওয়্যারহাউস কোয়ালিটি কন্ট্রোল ও প্যাকিং হাব (ঢাকা)';
       case 'Shipped':
         return `ঢাকা তেজগাঁও সেন্ট্রাল সর্টিং হাব হতে ${city} লোকাল ডিস্ট্রিবিউশন হাবের পথে (ইন-ট্রানজিট)`;
       case 'Delivered':
@@ -221,7 +221,7 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="অর্ডার নম্বর (যেমন: AUR-123456) বা মোবাইল নম্বর বা ট্র্যাকিং কোড লিখুন..."
+                placeholder="অর্ডার নম্বর (যেমন: BIS-2026-1001) বা মোবাইল নম্বর বা ট্র্যাকিং কোড লিখুন..."
                 className="w-full pl-10 pr-4 py-3 bg-neutral-50 border border-neutral-200 rounded-2xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-neutral-950 focus:bg-white transition-all text-neutral-900"
               />
             </div>
@@ -268,7 +268,7 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
                           : searchedOrder.status === 'Shipped'
                           ? 'কুরিয়ারে ট্রানজিটে (Shipped)'
                           : searchedOrder.status === 'Processing'
-                          ? 'প্যাকিং ও ভেরিফাইড (Approved)'
+                          ? 'প্যাকিং ও মান যাচাই সম্পন্ন (Approved)'
                           : 'পেন্ডিং (Pending)'}
                       </span>
                     </span>
@@ -302,7 +302,7 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
                   <div className="mt-4 pt-3 border-t border-neutral-800 flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-300">
                     <span className="flex items-center gap-1.5 font-medium">
                       <Sparkles className="w-4 h-4 text-emerald-400" />
-                      <span>রোবোটিক অটো-অ্যাপ্রুভাল: TrxID যাচাইপূর্বক অর্ডারটি তাৎক্ষণিক অনুমোদিত</span>
+                      <span>স্বয়ংক্রিয় নিশ্চিতকরণ: TrxID যাচাইপূর্বক অর্ডারটি তাৎক্ষণিক অনুমোদিত</span>
                     </span>
                     {searchedOrder.transactionId && (
                       <span className="font-mono text-[11px] bg-emerald-950 px-2.5 py-0.5 rounded-lg border border-emerald-800/80">
@@ -470,8 +470,8 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
                         >
                           <Building2 className="w-5 h-5" />
                         </div>
-                        <span className="font-bold text-[10px] sm:text-xs text-white mt-2">আউরা ওয়্যারহাউস</span>
-                        <span className="text-[9px] text-neutral-400">বনানী / ঢাকা</span>
+                        <span className="font-bold text-[10px] sm:text-xs text-white mt-2">বিসমিল্লাহ হাব</span>
+                        <span className="text-[9px] text-neutral-400">ধানমন্ডি / ঢাকা</span>
                       </div>
 
                       {/* Node 2: Central Sorting Hub */}
@@ -537,7 +537,7 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
                     </div>
                     <p className="text-neutral-300 leading-relaxed text-[11px] sm:text-xs">
                       {searchedOrder.status === 'Delivered'
-                        ? `পার্সেলটি সফলভাবে আপনার ঠিকানায় (${searchedOrder.shippingAddress?.street}, ${searchedOrder.shippingAddress?.city}) ডেলিভারি সম্পন্ন হয়েছে। Aura Atelier এ শপিং করার জন্য ধন্যবাদ!`
+                        ? `পার্সেলটি সফলভাবে আপনার ঠিকানায় (${searchedOrder.shippingAddress?.street}, ${searchedOrder.shippingAddress?.city}) ডেলিভারি সম্পন্ন হয়েছে। ${config.brandName || 'বিসমিল্লাহ কালেকশন'} এ শপিং করার জন্য ধন্যবাদ!`
                         : searchedOrder.status === 'Shipped'
                         ? `পার্সেলটি বর্তমানে ${searchedOrder.courierPartner || 'কুরিয়ারের'} মাধ্যমে গন্তব্যের পথে রয়েছে। লাইভ লোকেশন: "${getCurrentLocationDescription(searchedOrder)}"। আনুমানিক ${getCalculatedETA(searchedOrder)} আপনার হাতে পৌঁছে যাবে।`
                         : `অর্ডারটি বর্তমানে প্যাকেজিং ও কোয়ালিটি চেকে রয়েছে। প্রস্তুত হওয়ামাত্রই কুরিয়ারে হ্যান্ডওভার করা হবে।`}
@@ -645,13 +645,13 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
               <Clock className="w-10 h-10 text-neutral-400 mx-auto mb-3" />
               <h4 className="text-sm font-bold text-neutral-800 mb-1">অর্ডার তথ্য পাওয়া যায়নি</h4>
               <p className="text-xs text-neutral-500 max-w-sm mx-auto mb-4">
-                অনুগ্রহ করে আপনার অর্ডার নম্বর (যেমনঃ AUR-123456) অথবা অর্ডারে ব্যবহৃত সঠিক মোবাইল নম্বরটি দিয়ে পুনরায় চেষ্টা করুন।
+                অনুগ্রহ করে আপনার অর্ডার নম্বর (যেমনঃ BIS-2026-1001) অথবা অর্ডারে ব্যবহৃত সঠিক মোবাইল নম্বরটি দিয়ে পুনরায় চেষ্টা করুন।
               </p>
               <a
-                href={`https://wa.me/${(config.contactPhone || '8801700000000').replace(
+                href={`https://wa.me/${(config.contactPhone || '8801712345678').replace(
                   /[^0-9]/g,
                   ''
-                )}?text=Hello%20Aura%20Atelier,%20I%20would%20like%20to%20inquire%20about%20my%20order`}
+                )}?text=Hello%20Bismillah%20Collection,%20I%20would%20like%20to%20inquire%20about%20my%20order`}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow"

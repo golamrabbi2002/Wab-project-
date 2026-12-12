@@ -151,7 +151,7 @@ export function generateStandaloneHtml(
   <main id="storefront-view" class="flex-1">
     <!-- HERO SECTION -->
     <section class="relative bg-neutral-900 text-white overflow-hidden py-24 sm:py-32 px-4 sm:px-6 lg:px-8 flex items-center min-h-[520px]">
-      <div id="hero-bg-layer" class="absolute inset-0 bg-cover bg-center opacity-40 mix-blend-luminosity" style="background-image: url('${config.heroImage || 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=1600'}')"></div>
+      <div id="hero-bg-layer" class="absolute inset-0 bg-cover bg-center opacity-40 mix-blend-luminosity" style="${config.heroImage ? `background-image: url('${config.heroImage}')` : 'background: linear-gradient(135deg, #171717, #292524)'}"></div>
       <div class="absolute inset-0 bg-gradient-to-r from-neutral-950 via-neutral-950/80 to-transparent"></div>
       <div class="relative max-w-7xl mx-auto w-full">
         <div class="max-w-2xl">
@@ -699,11 +699,11 @@ export function generateStandaloneHtml(
       const subtotal = cart.reduce((acc, i) => acc + (i.product.price * i.quantity), 0);
       const newOrder = {
         id: 'ord-' + Date.now(),
-        orderNumber: 'AUR-' + Math.floor(100000 + Math.random() * 900000),
+        orderNumber: 'BIS-' + Math.floor(100000 + Math.random() * 900000),
         customerId: 'cust-local',
         customerName: name,
         customerEmail: email,
-        shippingAddress: { street, city, state: 'Local', zip, country: 'USA' },
+        shippingAddress: { street, city, state: 'Dhaka Division', zip, country: 'Bangladesh' },
         items: cart.map(c => ({
           productId: c.product.id,
           title: c.product.title,
@@ -714,11 +714,11 @@ export function generateStandaloneHtml(
         })),
         subtotal: subtotal,
         discount: 0,
-        tax: subtotal * 0.08,
-        shippingCost: subtotal >= 150 ? 0 : 15,
-        total: subtotal + (subtotal * 0.08),
+        tax: 0,
+        shippingCost: subtotal >= 3000 ? 0 : 70,
+        total: subtotal + (subtotal >= 3000 ? 0 : 70),
         status: 'Processing',
-        paymentMethod: 'Simulated Online Pay',
+        paymentMethod: 'Cash on Delivery',
         createdAt: new Date().toISOString()
       };
 

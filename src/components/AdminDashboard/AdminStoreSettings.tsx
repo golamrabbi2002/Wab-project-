@@ -281,7 +281,7 @@ export const AdminStoreSettings: React.FC<AdminStoreSettingsProps> = ({ config, 
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-base font-bold text-white uppercase tracking-wider">
-                  গুগল জেমিনি এআই এপিআই কি & রোবোটিক রুলস কনফিগ
+                  গুগল জেমিনি এআই এপিআই কি & স্বয়ংক্রিয় অর্ডার রুলস কনফিগ
                 </h3>
                 <span className="text-[10px] bg-purple-500/20 text-purple-300 px-2.5 py-0.5 rounded-full font-mono font-bold border border-purple-500/30">
                   Google Gemini Free API

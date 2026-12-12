@@ -189,7 +189,7 @@ export class AiProductGeneratorService {
 You are an expert universal e-commerce merchandiser and copywriter.
 Analyze the uploaded image(s) or merchant title.
 Identify the EXACT real-world product (e.g. bucket/বালতি, cookware, shoes, panjabi, saree, shirts, electronics, accessories, tools, etc.).
-DO NOT restrict yourself to clothing. If it is a bucket, category is "Household & Living", sizes are capacities like ["১৬ লিটার", "২০ লিটার"], and material is "ভার্জিন প্লাস্টিক".
+DO NOT restrict yourself to clothing. If it is kitchenware or cookware, category is "Kitchen & Dining", sizes are dimensions like ["26cm", "28cm"], and material is stainless steel or granite.
 If merchant title was empty, GENERATE a descriptive, authentic commercial Bengali title.
 Return valid JSON only.
 
@@ -197,7 +197,7 @@ OUTPUT FORMAT:
 {
   "title": "string (Bengali)",
   "subtitle": "string (Bengali)",
-  "category": "Household & Living | Panjabi | Saree | Three-Piece | Kurtis | Tops | Footwear | Accessories | Electronics | General",
+  "category": "Panjabi | Saree | Three-Piece | Tops | Bottoms | Footwear | Beauty & Cosmetics | Accessories | Kitchen & Dining | Electronics & Gadgets | Toys & Kids | Books & Stationery",
   "price": number,
   "originalPrice": number,
   "sku": "string",
@@ -278,13 +278,13 @@ OUTPUT FORMAT:
       hint.includes('home')
     ) {
       return {
-        title: title || 'প্রিমিয়াম হেভি-ডিউটি ভার্জিন প্লাস্টিক বালতি (১৬ লিটার)',
-        subtitle: 'টেকসই বডি, মজবুত স্টিল হ্যান্ডেল ও মসৃণ গ্রিপ',
-        category: 'Household & Living',
+        title: title || 'প্রিমিয়াম হেভি-ডিউটি কিচেন ও স্টোরেজ কনটেইনার সেট',
+        subtitle: 'ফুড-গ্রেড টেকসই উপাদান ও আধুনিক ডিজাইন',
+        category: 'Kitchen & Dining',
         price: price > 0 ? price : 450,
         originalPrice: price > 0 ? calcOrig : 550,
-        sku: `BLT-${Math.floor(1000 + Math.random() * 9000)}`,
-        sizes: ['১৬ লিটার', '২০ লিটার'],
+        sku: `KIT-${Math.floor(1000 + Math.random() * 9000)}`,
+        sizes: ['Standard Pack', 'Family Size'],
         stock: 40,
         description: `${title || 'প্রিমিয়াম প্লাস্টিক বালতি'} — দৈনন্দিন ব্যবহারের জন্য সর্বোচ্চ স্থায়িত্ব নিশ্চিত করতে প্রস্তুত। ১০০% ভার্জিন প্লাস্টিকে তৈরি হওয়ায় দীর্ঘস্থায়ী এবং মরিচারোধী অ্যালয় মেটাল হ্যান্ডেল ভারী পানি বহনে দেয় আরামদায়ক গ্রিপ। ক্যাশ অন ডেলিভারিতে চেক করে নেওয়ার শতভাগ সুবিধা।`,
         material: 'ফুড-গ্রেড ভার্জিন আনব্রেকেবল প্লাস্টিক ও অ্যালয় স্টিল হ্যান্ডেল',

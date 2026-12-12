@@ -1,6 +1,7 @@
 import React from 'react';
 import { StoreConfig } from '../types';
 import { ArrowDown, Sparkles, Feather, ShieldCheck, RefreshCw } from 'lucide-react';
+import fashionHeroImg from '../assets/images/fashion_sharp_wardrobe_1794162255103.jpg';
 
 interface HeroBannerProps {
   config: StoreConfig;
@@ -17,9 +18,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   onSignIn,
   isSignedIn = false,
 }) => {
-  const bgImage =
-    config.heroImage ||
-    'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=1600&auto=format&fit=crop';
+  const bgImage = config.heroImage || fashionHeroImg;
 
   const handleExplore = () => {
     if (onExplore) {
@@ -65,7 +64,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               onClick={handleExplore}
               className="px-8 py-4 bg-white text-neutral-950 hover:bg-neutral-100 font-semibold text-xs tracking-widest uppercase rounded-sm transition-all shadow-xl hover:shadow-2xl flex items-center gap-2 group"
             >
-              <span>Explore Atelier</span>
+              <span>Explore Collection</span>
               <ArrowDown className="w-4 h-4 transition-transform group-hover:translate-y-0.5" />
             </button>
 
@@ -112,10 +111,10 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             <RefreshCw className="w-4 h-4 text-amber-400 shrink-0" />
             <div className="text-left">
               <span className="block text-xs font-semibold tracking-wider uppercase text-neutral-200">
-                30-Day Atelier Trial
+                7-Day Easy Exchange
               </span>
               <span className="text-[11px] text-neutral-400 font-light">
-                Complimentary returns
+                Open-box inspection included
               </span>
             </div>
           </div>

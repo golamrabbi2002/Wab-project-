@@ -6,6 +6,11 @@ import { ImageOptimizer } from '../../utils/imageOptimizer';
 import { FirebaseStorageService } from '../../services/firebaseStorageService';
 import { SystemDoctorService } from '../../services/systemDoctorService';
 import { AiProductGeneratorService } from '../../services/aiProductGenerator';
+import panjabiPresetImg from '../../assets/images/product_panjabi_royal_1797037768104.jpg';
+import sareePresetImg from '../../assets/images/product_saree_jamdani_1797037767899.jpg';
+import threePiecePresetImg from '../../assets/images/product_threepiece_lawn_1797037768126.jpg';
+import shirtPresetImg from '../../assets/images/product_mens_shirts_1797037767485.jpg';
+import footwearPresetImg from '../../assets/images/product_leather_footwear_1797037769837.jpg';
 import {
   Plus,
   Edit2,
@@ -72,8 +77,8 @@ export const AdminProducts: React.FC<AdminProductsProps> = ({
   const [compressionStats, setCompressionStats] = useState<string | null>(null);
   const [isCompressing, setIsCompressing] = useState(false);
 
-  const availableSizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '38', '40', '42', '44', 'Free Size', 'One Size'];
-  const standardCategories = ['Panjabi', 'Saree', 'Three-Piece', 'Kurtis', 'Tops', 'Bottoms', 'Outerwear', 'Dresses', 'Accessories', 'Footwear', 'Custom'];
+  const availableSizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '38', '40', '42', '44', 'Standard Pack', 'Free Size', 'One Size'];
+  const standardCategories = ['Panjabi', 'Saree', 'Three-Piece', 'Tops', 'Bottoms', 'Footwear', 'Beauty & Cosmetics', 'Accessories', 'Kitchen & Dining', 'Electronics & Gadgets', 'Toys & Kids', 'Books & Stationery', 'Custom'];
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -281,7 +286,7 @@ export const AdminProducts: React.FC<AdminProductsProps> = ({
       additionalImages: additionalImages.map((img) => img.trim()),
       sizes: sizes.length > 0 ? sizes : ['One Size'],
       stock: Math.max(0, Number(stock) || 0),
-      sku: SecurityService.sanitizeText(sku || `AUR-${Date.now().toString().slice(-4)}`, 50),
+      sku: SecurityService.sanitizeText(sku || `BIS-${Date.now().toString().slice(-4)}`, 50),
       rating: editingProduct ? editingProduct.rating : 5.0,
       reviewsCount: editingProduct ? editingProduct.reviewsCount : 1,
       description: SecurityService.sanitizeText(description, 2500),
@@ -705,7 +710,7 @@ export const AdminProducts: React.FC<AdminProductsProps> = ({
                         type="text"
                         value={driveImageUrl}
                         onChange={(e) => handleDriveUrlChange(e.target.value)}
-                        placeholder="e.g. https://drive.google.com/file/d/... or https://images.unsplash.com/..."
+                        placeholder="e.g. https://drive.google.com/file/d/... or direct CDN image URL"
                         className="w-full bg-neutral-900 border border-neutral-700 rounded-lg p-2 text-white font-mono text-[11px] focus:outline-none focus:border-amber-400"
                       />
                     </div>
@@ -718,38 +723,38 @@ export const AdminProducts: React.FC<AdminProductsProps> = ({
                       <div className="flex flex-wrap gap-1.5">
                         <button
                           type="button"
-                          onClick={() => applyPresetImage('https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?q=80&w=800&auto=format&fit=crop', 'Panjabi', 'প্রিমিয়াম ডিজাইনার কটন পাঞ্জাবি')}
+                          onClick={() => applyPresetImage(panjabiPresetImg, 'Panjabi', 'প্রিমিয়াম ডিজাইনার কটন পাঞ্জাবি')}
                           className="px-2 py-1 bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 rounded text-[10px] text-neutral-300"
                         >
                           Panjabi
                         </button>
                         <button
                           type="button"
-                          onClick={() => applyPresetImage('https://images.unsplash.com/photo-1610030469983-98e550d6193c?q=80&w=800&auto=format&fit=crop', 'Saree', 'এক্সক্লুসিভ বেনারসি সিল্ক শাড়ি')}
+                          onClick={() => applyPresetImage(sareePresetImg, 'Saree', 'এক্সক্লুসিভ বেনারসি সিল্ক শাড়ি')}
                           className="px-2 py-1 bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 rounded text-[10px] text-neutral-300"
                         >
                           Silk Saree
                         </button>
                         <button
                           type="button"
-                          onClick={() => applyPresetImage('https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=800&auto=format&fit=crop', 'Three-Piece', 'ডিজাইনার লন থ্রি-পিস')}
+                          onClick={() => applyPresetImage(threePiecePresetImg, 'Three-Piece', 'ডিজাইনার লন থ্রি-পিস')}
                           className="px-2 py-1 bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 rounded text-[10px] text-neutral-300"
                         >
                           Three-Piece
                         </button>
                         <button
                           type="button"
-                          onClick={() => applyPresetImage('https://images.unsplash.com/photo-1596755094514-f87e34085b2c?q=80&w=800&auto=format&fit=crop', 'Tops', 'Structured Cotton Shirt')}
+                          onClick={() => applyPresetImage(shirtPresetImg, 'Tops', 'Structured Cotton Shirt')}
                           className="px-2 py-1 bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 rounded text-[10px] text-neutral-300"
                         >
                           Oxford Shirt
                         </button>
                         <button
                           type="button"
-                          onClick={() => applyPresetImage('https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?q=80&w=800&auto=format&fit=crop', 'Outerwear', 'Tailored Winter Jacket')}
+                          onClick={() => applyPresetImage(footwearPresetImg, 'Footwear', 'Handcrafted Leather Loafer')}
                           className="px-2 py-1 bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 rounded text-[10px] text-neutral-300"
                         >
-                          Jacket / Coat
+                          Leather Footwear
                         </button>
                       </div>
                     </div>

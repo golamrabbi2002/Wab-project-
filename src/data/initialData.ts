@@ -1,5 +1,8 @@
 import { Product, StoreConfig, Coupon, Order } from '../types';
 import { hundredRealisticProducts } from './hundredProducts';
+import fashionHeroImg from '../assets/images/fashion_sharp_wardrobe_1794162255103.jpg';
+import panjabiSampleImg from '../assets/images/product_panjabi_royal_1797037768104.jpg';
+import sareeSampleImg from '../assets/images/product_saree_jamdani_1797037767899.jpg';
 
 // High-fidelity curated brand settings
 export const initialStoreConfig: StoreConfig = {
@@ -7,9 +10,9 @@ export const initialStoreConfig: StoreConfig = {
   tagline: 'এক্সক্লুসিভ লাইফস্টাইল ও প্রিমিয়াম ফ্যাশন কালেকশন',
   logoText: 'BISMILLAH',
   logoImage: '',
-  heroHeadline: 'EXCLUSIVE EID & FESTIVE ATELIER 2026',
+  heroHeadline: 'EXCLUSIVE EID & FESTIVE COLLECTION 2026',
   heroSubheadline: 'অভিজাত রাজকীয় কাতান ও জ্যাকার্ড পাঞ্জাবি, পিওর সিল্ক ও জামদানি শাড়ি, ডিজাইনার পার্টি থ্রি-পিস ও প্রিমিয়াম ক্যাজুয়াল কালেকশন। সমগ্র বাংলাদেশে ক্যাশ অন ডেলিভারি ও দ্রুততম হোম ডেলিভারি।',
-  heroImage: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=1600&auto=format&fit=crop',
+  heroImage: fashionHeroImg,
   announcementText: '✨ সমগ্র বাংলাদেশে ক্যাশ অন ডেলিভারি সুবিধা • ৩০০০ টাকার বেশি অর্ডারে ফ্রি ডেলিভারি! • কুপন কোড: BISMILLAH10',
   showAnnouncement: true,
   currencySymbol: '৳',
@@ -27,13 +30,14 @@ export const initialStoreConfig: StoreConfig = {
   shippingPolicy: 'ঢাকার ভেতরে ২৪ থেকে ৪৮ ঘণ্টার মধ্যে এবং ঢাকার বাইরে ২-৩ কর্মদিবসের মধ্যে নির্ভরযোগ্য কুরিয়ারে ক্যাশ অন ডেলিভারিতে হোম ডেলিভারি পৌঁছে দেওয়া হয়।',
   returnPolicy: 'ডেলিভারি ম্যানের উপস্থিতিতে পণ্য পরীক্ষা করে নেওয়ার পূর্ণ স্বাধীনতা রয়েছে। সাইজ বা কালার সংক্রান্ত প্রয়োজনে ৭ দিনের মধ্যে সহজ এক্সচেঞ্জ সুবিধা প্রযোজ্য।',
   privacyPolicy: 'গ্রাহকের সমস্ত নাম, ফোন নম্বর ও ডেলিভারি তথ্য এনক্রিপ্টেড এবং সম্পূর্ণ নিরাপদ রাখা হয়।',
-  termsOfService: 'বিসমিল্লাহ কালেকশনের প্রতিটি পোশাক শতভাগ আসল ফেব্রিক ও নিখুঁত ফিনিশিং নিশ্চিত করে সরবরাহ করা হয়।',
+  termsOfService: 'বিসমিল্লাহ কালেকশনের প্রতিটি পোশাক ও লাইফস্টাইল পণ্য শতভাগ আসল ফেব্রিক ও নিখুঁত ফিনিশিং নিশ্চিত করে সরবরাহ করা হয়।',
   adminPin: 'admin123',
   googleClientId: '461741220295-rqq6hdsnrijiopvkc8j2g6j39ch0h33o.apps.googleusercontent.com',
-  storefrontTheme: 'amazon'
+  storefrontTheme: 'amazon',
+  catalogVersion: 'bismillah_curated_catalog_v7_2026'
 };
 
-// Exactly 100 realistic Bangladeshi e-commerce demo products
+// Curated 100 Bangladeshi e-commerce products across 12 pure categories
 export const initialProducts: Product[] = hundredRealisticProducts;
 
 export const initialCoupons: Coupon[] = [
@@ -86,7 +90,7 @@ export const initialOrders: Order[] = [
         size: '42',
         price: 3250,
         quantity: 1,
-        image: 'https://images.unsplash.com/photo-1597983073493-88cd35cf93b0?q=80&w=800&auto=format&fit=crop'
+        image: panjabiSampleImg
       }
     ],
     subtotal: 3250,
@@ -125,7 +129,7 @@ export const initialOrders: Order[] = [
         size: '১২ হাত বহর (ব্লাউজ পিস সহ)',
         price: 4950,
         quantity: 1,
-        image: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?q=80&w=800&auto=format&fit=crop'
+        image: sareeSampleImg
       }
     ],
     subtotal: 4950,

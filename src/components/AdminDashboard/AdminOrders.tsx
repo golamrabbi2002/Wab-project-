@@ -420,7 +420,7 @@ export const AdminOrders: React.FC<AdminOrdersProps> = ({ orders, config, onUpda
                   <span className="text-[10px] text-neutral-500 block mb-1.5">দ্রুত লোকেশন সেট করুন (Quick Suggestions):</span>
                   <div className="flex flex-wrap gap-1.5">
                     {[
-                      'আউরা অলিয়ার সেন্ট্রাল ওয়্যারহাউস (প্যাকিং সম্পন্ন)',
+                      'বিসমিল্লাহ কালেকশন সেন্ট্রাল ওয়্যারহাউস (প্যাকিং সম্পন্ন)',
                       'ঢাকা তেজগাঁও সেন্ট্রাল সর্টিং হাব (ইন-ট্রানজিট)',
                       'লোকাল ডিস্ট্রিবিউশন হাব (গন্তব্যের পথে)',
                       'ডেলিভারি রাইডারের ব্যাগে (আউট ফর ডেলিভারি)',

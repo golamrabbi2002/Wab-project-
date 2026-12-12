@@ -45,6 +45,7 @@ interface AdminDashboardProps {
   onExitAdmin: () => void;
   onLogoutAdmin: () => void;
   onSaveProduct: (product: Product) => void;
+  onDeleteProduct: (id: string) => void;
   onUpdateOrderStatus: (
     orderId: string,
     status: Order['status'],
@@ -53,6 +54,7 @@ interface AdminDashboardProps {
     currentLocationName?: string,
     estimatedDeliveryDate?: string
   ) => void;
+  onSaveCustomer: (customer: Customer) => void;
   onSaveConfig: (updated: StoreConfig) => void;
   onSaveCoupon: (coupon: Coupon) => void;
   onDeleteCoupon: (id: string) => void;
@@ -718,8 +720,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
         <div className="flex items-center gap-2 text-neutral-400">
           <Code2 className="w-3.5 h-3.5 text-amber-400" />
-          <span>Engineered & Developed by</span>
-          <span className="text-amber-400 font-bold tracking-wide font-serif">Golam Rabbi</span>
+          <span className="text-amber-400 font-bold tracking-wide font-serif">Store Operations Console</span>
         </div>
       </footer>
     </div>

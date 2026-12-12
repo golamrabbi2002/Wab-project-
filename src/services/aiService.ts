@@ -562,7 +562,11 @@ export class AiShoppingService {
       .filter((t) => t.length > 1 && !stopWords.has(t) && !/^\d+$/.test(t));
 
     const synonymGroups: { triggers: string[]; targetCats: string[]; titleHints: string[] }[] = [
-      { triggers: ['বালতি', 'bucket', 'প্লাস্টিক', 'গৃহস্থালি', 'কিচেন', 'household', 'kitchen'], targetCats: ['household & living'], titleHints: ['বালতি', 'ডিনার', 'কিচেন', 'বোতল', 'কন্টেইনার'] },
+      { triggers: ['কিচেন', 'কুকওয়্যার', 'ডিনার', 'ফ্রাই প্যান', 'প্যান', 'কেটলি', 'ব্লেন্ডার', 'kitchen', 'cookware', 'dinner', 'dining', 'pan', 'kettle', 'blender', 'ফ্লাস্ক', 'বক্স'], targetCats: ['kitchen & dining'], titleHints: ['প্যান', 'ডিনার', 'কিচেন', 'কেটলি', 'ব্লেন্ডার', 'ফ্লাস্ক', 'স্পুন'] },
+      { triggers: ['বিউটি', 'মেকআপ', 'লিপস্টিক', 'স্কিনকেয়ার', 'কসমেটিকস', 'সিরাম', 'ক্রিম', 'ফাউন্ডেশন', 'beauty', 'makeup', 'lipstick', 'skincare', 'cosmetic', 'serum', 'cream', 'mascara'], targetCats: ['beauty & cosmetics'], titleHints: ['লিপস্টিক', 'আইশ্যাডো', 'সিরাম', 'ক্রিম', 'ফাউন্ডেশন', 'মাসকারা', 'ব্লাশ', 'মেকআপ'] },
+      { triggers: ['ল্যাপটপ', 'গ্যাজেট', 'স্মার্টওয়াচ', 'ইয়ারবাড', 'কিবোর্ড', 'মাউস', 'হেডফোন', 'টেক', 'laptop', 'gadget', 'earbud', 'smartwatch', 'keyboard', 'mouse', 'tech', 'electronics'], targetCats: ['electronics & gadgets'], titleHints: ['ল্যাপটপ', 'স্মার্টওয়াচ', 'ইয়ারবাড', 'কিবোর্ড', 'মাউস', 'ল্যাম্প', 'হাব'] },
+      { triggers: ['খেলনা', 'বাচ্চা', 'শিশু', 'toy', 'toys', 'kids', 'puzzle', 'block', 'পাজল', 'টেডি'], targetCats: ['toys & kids'], titleHints: ['মন্টেসরি', 'ব্লক', 'খেলনা', 'টেডি', 'ড্রইং', 'সায়েন্স'] },
+      { triggers: ['বই', 'উপন্যাস', 'ডায়েরি', 'কলম', 'স্টেশনারি', 'সাহিত্য', 'book', 'books', 'novel', 'diary', 'pen', 'stationery'], targetCats: ['books & stationery'], titleHints: ['বই', 'উপন্যাস', 'ডায়েরি', 'নোটবুক', 'কলম', 'প্যাকেজ'] },
       { triggers: ['পাঞ্জাবি', 'পাঞ্জাবী', 'panjabi', 'punjabi', 'কাবলি', 'kabli'], targetCats: ['panjabi'], titleHints: ['পাঞ্জাবি', 'panjabi'] },
       { triggers: ['শাড়ি', 'শাড়ি', 'saree', 'shari', 'জামদানি', 'কাতান', 'বেনারসি', 'মসলিন'], targetCats: ['saree'], titleHints: ['শাড়ি', 'জামদানি', 'কাতান', 'সিল্ক'] },
       { triggers: ['থ্রি-পিস', 'থ্রিপিস', 'থ্রি পিস', 'three-piece', 'three piece', 'কামিজ', 'সেলোয়ার', 'salwar'], targetCats: ['three-piece'], titleHints: ['থ্রি-পিস', 'থ্রিপিস', 'লন', 'কামিজ'] },

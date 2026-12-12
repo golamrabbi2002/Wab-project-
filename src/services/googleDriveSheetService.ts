@@ -40,7 +40,7 @@ export class GoogleDriveSheetService {
     ]);
 
     const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
-    this.downloadFile(csvContent, `Aura_Atelier_Products_GoogleSheet_${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv');
+    this.downloadFile(csvContent, `Bismillah_Collection_Products_GoogleSheet_${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv');
   }
 
   /**
@@ -74,7 +74,7 @@ export class GoogleDriveSheetService {
     ]);
 
     const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
-    this.downloadFile(csvContent, `Aura_Atelier_Orders_GoogleSheet_${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv');
+    this.downloadFile(csvContent, `Bismillah_Collection_Orders_GoogleSheet_${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv');
   }
 
   /**

@@ -20,12 +20,14 @@ import {
   updateDoc, 
   deleteDoc, 
   onSnapshot,
+  writeBatch,
   query,
   orderBy
 } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 import { StoreConfig, Product, Order, Customer, Coupon, Review } from '../types';
 import { initialStoreConfig, initialProducts } from '../data/initialData';
+import { normalizeCatalogProduct, resolveLocalImageUrl } from '../data/hundredProducts';
 import { luxuryAudio } from '../utils/audioNotification';
 
 // Initialize Firebase App instance safely
@@ -157,33 +159,115 @@ const COUPONS_COLLECTION = 'coupons';
 const THREAT_LOGS_COLLECTION = 'threat_logs';
 const REVIEWS_COLLECTION = 'reviews';
 
+const VERIFIED_CATALOG_VERSION = 'bismillah_curated_catalog_v7_2026';
+
 export class FirestoreSyncService {
   private static isInitialized = false;
+  public static isUpgradingCatalog = false;
 
   // Initialize and ensure authentic real documents exist in Firestore
   static async initDefaults(currentLocalConfig?: StoreConfig, currentLocalProducts?: Product[]): Promise<void> {
     if (this.isInitialized) return;
     try {
       await ensureFirebaseAuth();
-      
-      // Ensure store config is updated with real brand settings
+
+      // Check existing store config & products
       const configRef = doc(db, STORE_COLLECTION, STORE_CONFIG_DOC);
       const configSnap = await getDoc(configRef);
-      if (!configSnap.exists()) {
-        const configToSave = currentLocalConfig || initialStoreConfig;
+      const productsRef = collection(db, PRODUCTS_COLLECTION);
+      const productsSnap = await getDocs(productsRef);
+
+      const validSeedIds = new Set(initialProducts.map((p) => p.id));
+      const existingData = configSnap.exists() ? (configSnap.data() as StoreConfig) : null;
+      const hasLegacyOrDirtyDocs = productsSnap.docs.some(
+        (d) =>
+          !validSeedIds.has(d.id) &&
+          (d.id === 'membershicard' ||
+            /^prod-[1-7]$/.test(d.id) ||
+            /^prod-\d{12,}$/.test(d.id) ||
+            (d.data()?.category || '').toLowerCase() === 'general' ||
+            (d.data()?.category || '').toLowerCase().includes('household'))
+      );
+
+      const needsCatalogUpgrade =
+        !configSnap.exists() ||
+        existingData?.catalogVersion !== VERIFIED_CATALOG_VERSION ||
+        hasLegacyOrDirtyDocs;
+
+      if (needsCatalogUpgrade) {
+        this.isUpgradingCatalog = true;
         try {
-          await setDoc(configRef, {
-            ...configToSave,
-            updatedAt: configToSave.updatedAt || new Date().toISOString()
-          });
-        } catch (err) {
-          handleFirestoreError(err, OperationType.WRITE, `${STORE_COLLECTION}/${STORE_CONFIG_DOC}`);
+          const batchOps: Array<{ type: 'delete' | 'set'; id: string; data?: Record<string, any> }> = [];
+
+          // Purge ALL stale, dummy, duplicate, or unverified docs (membershicard, General, legacy items)
+          for (const existingDoc of productsSnap.docs) {
+            if (!validSeedIds.has(existingDoc.id)) {
+              batchOps.push({ type: 'delete', id: existingDoc.id });
+            }
+          }
+
+          // Overwrite all 100 clean verified catalog products
+          const nowIso = new Date().toISOString();
+          for (const product of initialProducts) {
+            batchOps.push({
+              type: 'set',
+              id: product.id,
+              data: this.sanitizeProductPayload({
+                ...product,
+                updatedAt: nowIso,
+              }),
+            });
+          }
+
+          // Commit in chunks of 400 (Firestore batch limit is 500)
+          for (let i = 0; i < batchOps.length; i += 400) {
+            const chunk = batchOps.slice(i, i + 400);
+            const batch = writeBatch(db);
+            for (const op of chunk) {
+              const pDoc = doc(db, PRODUCTS_COLLECTION, op.id);
+              if (op.type === 'delete') {
+                batch.delete(pDoc);
+              } else if (op.data) {
+                batch.set(pDoc, op.data);
+              }
+            }
+            await batch.commit();
+          }
+
+          // Mark store/config upgraded to v7 cleanly
+          const configToSave = existingData
+            ? {
+                ...existingData,
+                brandName: initialStoreConfig.brandName,
+                tagline: initialStoreConfig.tagline,
+                currencySymbol: '৳',
+                currencyCode: 'BDT',
+                heroHeadline: initialStoreConfig.heroHeadline,
+                heroSubheadline: initialStoreConfig.heroSubheadline,
+                heroImage: initialStoreConfig.heroImage,
+                announcementText: initialStoreConfig.announcementText,
+                catalogVersion: VERIFIED_CATALOG_VERSION,
+                updatedAt: new Date().toISOString(),
+              }
+            : {
+                ...(currentLocalConfig || initialStoreConfig),
+                catalogVersion: VERIFIED_CATALOG_VERSION,
+                updatedAt: new Date().toISOString(),
+              };
+
+          await setDoc(configRef, configToSave, { merge: true });
+        } finally {
+          this.isUpgradingCatalog = false;
         }
       } else {
-        const existingData = configSnap.data() as StoreConfig;
-        if (existingData.currencySymbol !== '৳' || !existingData.brandName.includes('BISMILLAH')) {
-          try {
-            await setDoc(configRef, {
+        // Ensure brand & currency config consistency
+        if (
+          existingData &&
+          (existingData.currencySymbol !== '৳' || !existingData.brandName?.includes('BISMILLAH'))
+        ) {
+          await setDoc(
+            configRef,
+            {
               ...existingData,
               brandName: initialStoreConfig.brandName,
               tagline: initialStoreConfig.tagline,
@@ -191,54 +275,41 @@ export class FirestoreSyncService {
               currencyCode: 'BDT',
               heroHeadline: initialStoreConfig.heroHeadline,
               heroSubheadline: initialStoreConfig.heroSubheadline,
+              heroImage: initialStoreConfig.heroImage,
               announcementText: initialStoreConfig.announcementText,
-              updatedAt: new Date().toISOString()
-            }, { merge: true });
-          } catch (err) {
-            handleFirestoreError(err, OperationType.WRITE, `${STORE_COLLECTION}/${STORE_CONFIG_DOC}`);
-          }
+              catalogVersion: VERIFIED_CATALOG_VERSION,
+              updatedAt: new Date().toISOString(),
+            },
+            { merge: true }
+          );
         }
-      }
 
-      // Check and populate products
-      const productsRef = collection(db, PRODUCTS_COLLECTION);
-      const productsSnap = await getDocs(productsRef);
-      const prodsToSave = (currentLocalProducts && currentLocalProducts.length > 0) 
-        ? currentLocalProducts 
-        : initialProducts;
+        // Write any missing curated products if absent
+        const existingIds = new Set(productsSnap.docs.map((d) => d.id));
+        const missingProducts = (
+          currentLocalProducts && currentLocalProducts.length > 0 ? currentLocalProducts : initialProducts
+        ).filter((p) => !existingIds.has(p.id));
 
-      // Seed any missing real products
-      for (const product of prodsToSave) {
-        const pDoc = doc(db, PRODUCTS_COLLECTION, product.id);
-        const pSnap = await getDoc(pDoc);
-        if (!pSnap.exists()) {
-          try {
-            await setDoc(pDoc, {
-              ...product,
-              updatedAt: product.updatedAt || new Date().toISOString()
-            });
-          } catch (err) {
-            handleFirestoreError(err, OperationType.WRITE, `${PRODUCTS_COLLECTION}/${product.id}`);
+        for (let i = 0; i < missingProducts.length; i += 400) {
+          const chunk = missingProducts.slice(i, i + 400);
+          const batch = writeBatch(db);
+          for (const product of chunk) {
+            const pDoc = doc(db, PRODUCTS_COLLECTION, product.id);
+            batch.set(
+              pDoc,
+              this.sanitizeProductPayload({
+                ...product,
+                updatedAt: product.updatedAt || new Date().toISOString(),
+              })
+            );
           }
-        }
-      }
-
-      // Clean up legacy dummy test products
-      const legacyDummyIds = ['prod-1', 'prod-2', 'prod-3', 'prod-4', 'prod-5', 'prod-6', 'prod-7'];
-      for (const oldId of legacyDummyIds) {
-        try {
-          const oldDoc = doc(db, PRODUCTS_COLLECTION, oldId);
-          const oldSnap = await getDoc(oldDoc);
-          if (oldSnap.exists()) {
-            await deleteDoc(oldDoc);
-          }
-        } catch (err) {
-          // Silent cleanup
+          await batch.commit();
         }
       }
 
       this.isInitialized = true;
     } catch (error) {
+      this.isUpgradingCatalog = false;
       handleFirestoreError(error, OperationType.GET, STORE_COLLECTION);
     }
   }
@@ -282,7 +353,7 @@ export class FirestoreSyncService {
           id: user.uid,
           email: user.email?.toLowerCase() || existingData.email,
           name: user.displayName || existingData.name || (user.email ? user.email.split('@')[0] : 'Member'),
-          avatar: user.photoURL || existingData.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?q=80&w=200',
+          avatar: user.photoURL || existingData.avatar || './favicon.svg',
           updatedAt: new Date().toISOString()
         };
       } else {
@@ -290,7 +361,7 @@ export class FirestoreSyncService {
           id: user.uid,
           email: (user.email || '').toLowerCase(),
           name: user.displayName || (user.email ? user.email.split('@')[0] : 'Member'),
-          avatar: user.photoURL || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?q=80&w=200',
+          avatar: user.photoURL || './favicon.svg',
           phone: user.phoneNumber || '+880 1812-345678',
           shippingAddress: {
             street: 'House 14, Road 7, Dhanmondi',
@@ -313,7 +384,7 @@ export class FirestoreSyncService {
         id: user.uid,
         email: (user.email || '').toLowerCase(),
         name: user.displayName || (user.email ? user.email.split('@')[0] : 'Member'),
-        avatar: user.photoURL || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?q=80&w=200',
+        avatar: user.photoURL || './favicon.svg',
         phone: user.phoneNumber || '+880 1812-345678',
         shippingAddress: {
           street: 'House 14, Road 7, Dhanmondi',
@@ -353,7 +424,16 @@ export class FirestoreSyncService {
     return onSnapshot(configRef, (docSnap) => {
       if (docSnap.exists()) {
         const data = docSnap.data() as StoreConfig;
-        callback(data);
+        const resolvedHero = resolveLocalImageUrl(data.heroImage);
+        const safeHero =
+          resolvedHero &&
+          (resolvedHero.startsWith('data:') ||
+            /^https?:\/\//i.test(resolvedHero) ||
+            resolvedHero === initialStoreConfig.heroImage ||
+            resolvedHero.includes('fashion_sharp_wardrobe_1794162255103'))
+            ? resolvedHero
+            : initialStoreConfig.heroImage;
+        callback({ ...data, heroImage: safeHero });
       }
     }, (error) => {
       handleFirestoreError(error, OperationType.GET, `${STORE_COLLECTION}/${STORE_CONFIG_DOC}`);
@@ -390,15 +470,16 @@ export class FirestoreSyncService {
     }
   }
 
-  // Real-time listener for Products with unique ID deduplication
+  // Real-time listener for Products with unique ID deduplication & normalization
   static subscribeProducts(callback: (products: Product[]) => void): () => void {
     const productsRef = collection(db, PRODUCTS_COLLECTION);
     return onSnapshot(productsRef, (snapshot) => {
+      if (this.isUpgradingCatalog) return;
       const rawProducts: Product[] = [];
       snapshot.forEach((d) => {
         const p = d.data() as Product;
         if (p && p.id) {
-          rawProducts.push(p);
+          rawProducts.push(normalizeCatalogProduct(p));
         }
       });
       // Filter duplicates strictly by unique ID
@@ -429,7 +510,7 @@ export class FirestoreSyncService {
       additionalImages: Array.isArray(product.additionalImages) ? product.additionalImages.filter(Boolean) : [],
       sizes: Array.isArray(product.sizes) && product.sizes.length > 0 ? product.sizes : ['One Size'],
       stock: Number(product.stock) >= 0 ? Number(product.stock) : 0,
-      sku: String(product.sku || `AUR-${Date.now().toString().slice(-4)}`),
+      sku: String(product.sku || `BIS-${Date.now().toString().slice(-4)}`),
       rating: Number(product.rating) || 5.0,
       reviewsCount: Number(product.reviewsCount) || 1,
       description: String(product.description || ''),
@@ -455,13 +536,18 @@ export class FirestoreSyncService {
     }
   }
 
-  // Bulk save all products
+  // Bulk save all products atomically in chunked batches
   static async saveAllProducts(products: Product[]): Promise<void> {
     try {
-      for (const product of products) {
-        const sanitized = this.sanitizeProductPayload(product);
-        const productRef = doc(db, PRODUCTS_COLLECTION, sanitized.id);
-        await setDoc(productRef, sanitized, { merge: true });
+      for (let i = 0; i < products.length; i += 400) {
+        const chunk = products.slice(i, i + 400);
+        const batch = writeBatch(db);
+        for (const product of chunk) {
+          const sanitized = this.sanitizeProductPayload(product);
+          const productRef = doc(db, PRODUCTS_COLLECTION, sanitized.id);
+          batch.set(productRef, sanitized, { merge: true });
+        }
+        await batch.commit();
       }
     } catch (error) {
       handleFirestoreError(error, OperationType.WRITE, PRODUCTS_COLLECTION);
@@ -494,10 +580,10 @@ export class FirestoreSyncService {
 
     return {
       id: String(order.id || `ord-${Date.now()}`),
-      orderNumber: String(order.orderNumber || `AUR-${Date.now()}`),
+      orderNumber: String(order.orderNumber || `BIS-${Date.now()}`),
       customerId: String(order.customerId || ''),
       customerName: String(order.customerName || 'Valued Client'),
-      customerEmail: String(order.customerEmail || 'client@aura.com'),
+      customerEmail: String(order.customerEmail || 'customer@bismillah.bd'),
       customerPhone: String(order.customerPhone || ''),
       shippingAddress: {
         street: String(order.shippingAddress?.street || ''),

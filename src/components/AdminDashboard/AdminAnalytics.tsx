@@ -105,7 +105,7 @@ export const AdminAnalytics: React.FC<AdminAnalyticsProps> = ({ products, orders
 
           {lowStockProducts.length === 0 && outOfStockProducts.length === 0 ? (
             <div className="py-12 text-center text-xs text-neutral-400">
-              All catalogue garments have healthy atelier stock reserves.
+              All catalogue products have healthy inventory stock reserves.
             </div>
           ) : (
             <div className="space-y-3">

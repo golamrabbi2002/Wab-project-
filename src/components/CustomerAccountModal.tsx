@@ -69,7 +69,7 @@ export const CustomerAccountModal: React.FC<CustomerAccountModalProps> = ({
         <div className="p-6 border-b border-neutral-200 bg-[#faf9f6] flex items-center justify-between">
           <div className="flex items-center gap-4">
             <img
-              src={customer.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200'}
+              src={customer.avatar || './favicon.svg'}
               alt={customer.name}
               className="w-12 h-12 rounded-full object-cover border-2 border-neutral-300 ring-2 ring-emerald-500"
             />
@@ -77,7 +77,7 @@ export const CustomerAccountModal: React.FC<CustomerAccountModalProps> = ({
               <div className="flex items-center gap-2">
                 <h3 className="font-serif text-lg font-bold text-neutral-950">{customer.name}</h3>
                 <span className="px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] uppercase font-bold tracking-wider rounded-full">
-                  Atelier Member
+                  Registered Member
                 </span>
               </div>
               <p className="text-xs text-neutral-500 font-mono">{customer.email}</p>
@@ -148,7 +148,7 @@ export const CustomerAccountModal: React.FC<CustomerAccountModalProps> = ({
                   <Package className="w-12 h-12 text-neutral-300 mx-auto" />
                   <h4 className="font-serif text-base font-bold text-neutral-800">No Past Orders Found</h4>
                   <p className="text-xs text-neutral-500 max-w-sm mx-auto">
-                    When you place garment orders in our atelier, real-time fulfillment and tracking links will appear here.
+                    When you place orders with us, real-time fulfillment and tracking links will appear here.
                   </p>
                 </div>
               ) : (
@@ -229,7 +229,7 @@ export const CustomerAccountModal: React.FC<CustomerAccountModalProps> = ({
                   <Heart className="w-12 h-12 text-neutral-300 mx-auto" />
                   <h4 className="font-serif text-base font-bold text-neutral-800">Your Wishlist is Empty</h4>
                   <p className="text-xs text-neutral-500">
-                    Click the heart icon on any garment to save items to your personal atelier wishlist.
+                    Click the heart icon on any product to save items to your personal wishlist.
                   </p>
                 </div>
               ) : (

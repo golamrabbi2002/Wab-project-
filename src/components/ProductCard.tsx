@@ -68,8 +68,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       >
         {(isHovered && product.additionalImages?.[0]) || product.image ? (
           <img
-            src={(isHovered && product.additionalImages?.[0]) ? product.additionalImages[0] : (product.image || product.images?.[0] || '')}
+            src={(isHovered && product.additionalImages?.[0]) ? product.additionalImages[0] : product.image}
             alt={product.title}
+            onError={(e) => {
+              const target = e.currentTarget;
+              if (target.dataset.fallbackApplied) return;
+              target.dataset.fallbackApplied = '1';
+              target.src = './favicon.svg';
+            }}
             className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
             loading="lazy"
           />
@@ -206,12 +212,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           <div className="min-w-0">
             <div className="text-sm sm:text-base font-bold text-neutral-950 font-sans truncate">
               {config.currencySymbol}
-              {product.price.toFixed(2)}
+              {Math.round(product.price).toLocaleString('en-BD')}
             </div>
             {product.originalPrice && product.originalPrice > product.price && (
               <div className="text-[10px] sm:text-xs text-neutral-400 line-through">
                 {config.currencySymbol}
-                {product.originalPrice.toFixed(2)}
+                {Math.round(product.originalPrice).toLocaleString('en-BD')}
               </div>
             )}
           </div>

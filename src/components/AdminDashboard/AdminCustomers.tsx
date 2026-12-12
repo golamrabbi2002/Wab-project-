@@ -114,7 +114,7 @@ export const AdminCustomers: React.FC<AdminCustomersProps> = ({
       name: editName.trim(),
       email: editEmail.toLowerCase().trim(),
       phone: editPhone.trim(),
-      avatar: selectedCustomer?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200&auto=format&fit=crop',
+      avatar: selectedCustomer?.avatar || './favicon.svg',
       shippingAddress: {
         street: editStreet.trim(),
         city: editCity.trim(),
@@ -183,7 +183,7 @@ export const AdminCustomers: React.FC<AdminCustomersProps> = ({
             <UserCheck className="w-4 h-4 text-emerald-400" />
           </div>
           <div className="text-2xl font-bold font-mono text-emerald-400">{customersWithOrders}</div>
-          <span className="text-[10px] text-neutral-500 font-mono">Placed 1 or more atelier orders</span>
+          <span className="text-[10px] text-neutral-500 font-mono">Placed 1 or more store orders</span>
         </div>
 
         <div className="bg-neutral-950 border border-neutral-800 rounded-2xl p-5">
@@ -263,7 +263,7 @@ export const AdminCustomers: React.FC<AdminCustomersProps> = ({
                       <td className="py-3.5 px-4">
                         <div className="flex items-center gap-3">
                           <img
-                            src={customer.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200&auto=format&fit=crop'}
+                            src={customer.avatar || './favicon.svg'}
                             alt={customer.name}
                             className="w-9 h-9 rounded-full object-cover border border-neutral-700 bg-neutral-800"
                           />
@@ -507,7 +507,7 @@ export const AdminCustomers: React.FC<AdminCustomersProps> = ({
                     {/* Profile Header Card */}
                     <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 p-5 bg-neutral-950 rounded-2xl border border-neutral-800">
                       <img
-                        src={selectedCustomer.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200&auto=format&fit=crop'}
+                        src={selectedCustomer.avatar || './favicon.svg'}
                         alt={selectedCustomer.name}
                         className="w-16 h-16 rounded-full object-cover border-2 border-amber-400 shadow-md"
                       />

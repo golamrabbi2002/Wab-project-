@@ -47,7 +47,7 @@ export const Footer: React.FC<FooterProps> = ({
               Nationwide Delivery Across Bangladesh
             </h4>
             <p className="text-neutral-400 text-xs leading-relaxed">
-              Fast courier delivery across Dhaka & all 64 districts with Cash on Delivery and verified mobile payment support.
+              Fast courier delivery across Dhaka & all 64 districts with Cash on Delivery and mobile payment support.
             </p>
           </div>
 
@@ -98,14 +98,15 @@ export const Footer: React.FC<FooterProps> = ({
         {/* Collections */}
         <div className="space-y-3">
           <h5 className="font-bold uppercase tracking-widest text-neutral-200 text-[11px]">
-            Garment Capsules
+            প্রধান ক্যাটাগরি সমূহ
           </h5>
           <ul className="space-y-2 text-neutral-400">
-            <li><a href="#outerwear" className="hover:text-white transition-colors">Architectural Outerwear</a></li>
-            <li><a href="#tops" className="hover:text-white transition-colors">Fine Silk & Cashmere Tops</a></li>
-            <li><a href="#bottoms" className="hover:text-white transition-colors">Pleated & Tailored Trousers</a></li>
-            <li><a href="#dresses" className="hover:text-white transition-colors">Occasion & Evening Dresses</a></li>
-            <li><a href="#accessories" className="hover:text-white transition-colors">Leathercraft & Accessories</a></li>
+            <li><a href="#/category/panjabi" className="hover:text-white transition-colors">রাজকীয় পাঞ্জাবি কালেকশন (Panjabi)</a></li>
+            <li><a href="#/category/saree" className="hover:text-white transition-colors">জামদানি ও কাতান শাড়ি (Saree)</a></li>
+            <li><a href="#/category/three-piece" className="hover:text-white transition-colors">পার্টি ও লন থ্রি-পিস (Three-Piece)</a></li>
+            <li><a href="#/category/beauty-cosmetics" className="hover:text-white transition-colors">বিউটি ও কসমেটিকস (Beauty)</a></li>
+            <li><a href="#/category/kitchen-dining" className="hover:text-white transition-colors">কিচেন ও ডাইনিং (Kitchen & Dining)</a></li>
+            <li><a href="#/category/electronics-gadgets" className="hover:text-white transition-colors">গ্যাজেট ও টেক এক্সেসরিজ (Gadgets)</a></li>
           </ul>
         </div>
 
@@ -152,12 +153,12 @@ export const Footer: React.FC<FooterProps> = ({
           </ul>
         </div>
 
-        {/* Private Newsletter / VIP Atelier Invitations */}
+        {/* Private Newsletter / VIP Member Invitations */}
         <div className="space-y-4 md:col-span-1 bg-neutral-900/60 p-5 rounded-2xl border border-neutral-800 flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2 text-neutral-200 mb-2">
               <Sparkles className="w-4 h-4 text-amber-400" />
-              <span className="font-bold uppercase text-[11px] tracking-wider text-white">VIP Atelier Invitations</span>
+              <span className="font-bold uppercase text-[11px] tracking-wider text-white">VIP Member Invitations</span>
             </div>
             <p className="text-[11px] text-neutral-400 leading-relaxed">
               Subscribe to receive private collection previews, seasonal capsule releases, and exclusive member discounts.
@@ -179,7 +180,7 @@ export const Footer: React.FC<FooterProps> = ({
               type="submit"
               className="w-full py-2.5 px-4 bg-white hover:bg-neutral-200 text-neutral-950 font-bold text-xs uppercase tracking-wider rounded-xl transition-all flex items-center justify-center gap-2 active:scale-98"
             >
-              <span>Join Atelier</span>
+              <span>Subscribe Now</span>
             </button>
           </form>
 
@@ -196,12 +197,6 @@ export const Footer: React.FC<FooterProps> = ({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 border-t border-neutral-850 flex flex-col md:flex-row items-center justify-between gap-4 text-[11px] text-neutral-400">
         <div className="flex flex-col sm:flex-row items-center gap-2 text-center sm:text-left">
           <span>© {new Date().getFullYear()} {config.brandName}. All rights reserved.</span>
-          <span className="hidden sm:inline text-neutral-700">•</span>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-neutral-900 border border-neutral-800 text-neutral-300">
-            <Code2 className="w-3 h-3 text-amber-400" />
-            <span>Developed by</span>
-            <span className="font-semibold text-amber-400 font-serif tracking-wide">Golam Rabbi</span>
-          </span>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-4 text-neutral-400">
           <span className="flex items-center gap-1.5">

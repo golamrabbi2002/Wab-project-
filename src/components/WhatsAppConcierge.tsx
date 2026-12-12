@@ -20,7 +20,7 @@ export const WhatsAppConcierge: React.FC<WhatsAppConciergeProps> = ({
   const cleanPhone = rawPhone.startsWith('88') ? rawPhone : `88${rawPhone}`;
 
   const sendWhatsApp = (presetText?: string) => {
-    const textToSend = presetText || customMsg || 'Hello Aura Atelier Concierge, I would like to inquire about your collection.';
+    const textToSend = presetText || customMsg || `Hello ${config.brandName || 'Bismillah Collection'} Concierge, I would like to inquire about your collection.`;
     const encoded = encodeURIComponent(textToSend);
     const url = `https://wa.me/${cleanPhone}?text=${encoded}`;
     window.open(url, '_blank');
@@ -29,9 +29,9 @@ export const WhatsAppConcierge: React.FC<WhatsAppConciergeProps> = ({
   };
 
   const quickPrompts = [
-    { title: 'Chat with Personal Stylist', icon: '✨', text: 'Hello! I would like personal styling recommendations from Aura Atelier.' },
-    { title: 'bKash / Payment Inquiries', icon: '💳', text: 'Hello! I need assistance with bKash/Nagad payment or confirmation for my order.' },
-    { title: 'Bespoke Sizing & Alterations', icon: '✂️', text: 'Hello! I have a question regarding custom measurements and sizing.' },
+    { title: 'পছন্দের পণ্য ও সাইজ পরামর্শ', icon: '✨', text: `Hello! I would like product & sizing assistance from ${config.brandName || 'Bismillah Collection'}.` },
+    { title: 'বিকাশ / নগদ পেমেন্ট সহায়তা', icon: '💳', text: 'Hello! I need assistance with bKash/Nagad payment or confirmation for my order.' },
+    { title: 'অর্ডার ও ডেলিভারি তথ্য', icon: '📦', text: 'Hello! I have a question regarding my order delivery.' },
   ];
 
   return (
@@ -46,7 +46,7 @@ export const WhatsAppConcierge: React.FC<WhatsAppConciergeProps> = ({
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span className="text-[10px] uppercase tracking-widest font-bold text-amber-400">Atelier Private Concierge</span>
+                <span className="text-[10px] uppercase tracking-widest font-bold text-amber-400">Bismillah Customer Care</span>
               </div>
               <button
                 onClick={() => setIsOpen(false)}
@@ -57,10 +57,10 @@ export const WhatsAppConcierge: React.FC<WhatsAppConciergeProps> = ({
             </div>
 
             <h4 className="font-serif text-lg font-bold text-white mb-1">
-              How May We Assist You Today?
+              কিভাবে আপনাকে সাহায্য করতে পারি?
             </h4>
             <p className="text-xs text-neutral-300">
-              Direct connection with our Dhaka atelier stylists & customer care.
+              সরাসরি আমাদের ঢাকা স্টোর ও কাস্টমার কেয়ার টিমের সাথে যোগাযোগ করুন।
             </p>
           </div>
 

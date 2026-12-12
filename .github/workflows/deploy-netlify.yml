@@ -130,6 +130,18 @@ jobs:
             exit 1
           fi
 
+          # Ensure GitHub Pages serves its own domain/base URL in sitemap.xml & robots.txt
+          node -e "
+            const fs = require('fs');
+            const targetBase = process.env.PAGES_URL;
+            for (const f of ['dist-pages/sitemap.xml', 'dist-pages/robots.txt']) {
+              if (fs.existsSync(f)) {
+                const updated = fs.readFileSync(f, 'utf8').replaceAll('https://bismillah-collection.netlify.app/', targetBase);
+                fs.writeFileSync(f, updated, 'utf8');
+              }
+            }
+          "
+
           # Enable SPA deep-link routing & bypass Jekyll on GitHub Pages
           cp dist-pages/index.html dist-pages/404.html
           touch dist-pages/.nojekyll

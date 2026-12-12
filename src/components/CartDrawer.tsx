@@ -46,12 +46,13 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     }
   }
 
-  const freeShippingNeeded = Math.max(0, config.freeShippingThreshold - subtotal);
-  const freeShippingProgress = Math.min(100, (subtotal / config.freeShippingThreshold) * 100);
-  const isFreeShipping = subtotal >= config.freeShippingThreshold;
-  const shippingCost = cart.length === 0 ? 0 : isFreeShipping ? 0 : 15;
-  const estimatedTax = (subtotal - discountAmount) * config.taxRate;
+  const freeShippingNeeded = Math.max(0, (config.freeShippingThreshold || 3000) - subtotal);
+  const freeShippingProgress = Math.min(100, (subtotal / (config.freeShippingThreshold || 3000)) * 100);
+  const isFreeShipping = subtotal >= (config.freeShippingThreshold || 3000);
+  const shippingCost = cart.length === 0 ? 0 : isFreeShipping ? 0 : (config.deliveryDhakaCity ?? 70);
+  const estimatedTax = (subtotal - discountAmount) * (config.taxRate ?? 0);
   const grandTotal = Math.max(0, subtotal - discountAmount + shippingCost + estimatedTax);
+  const formatPrice = (val: number) => Math.round(val).toLocaleString('en-BD');
 
   const handleApply = (e: React.FormEvent) => {
     e.preventDefault();
@@ -83,9 +84,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 <ShoppingBag className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-serif text-lg font-bold text-neutral-950 tracking-wide">Atelier Bag</h3>
+                <h3 className="font-serif text-lg font-bold text-neutral-950 tracking-wide">শপিং ব্যাগ (Shopping Bag)</h3>
                 <span className="text-xs text-neutral-500 font-medium">
-                  {cart.reduce((sum, item) => sum + item.quantity, 0)} handcrafted items
+                  {cart.reduce((sum, item) => sum + item.quantity, 0)}টি পণ্য সিলেক্ট করা হয়েছে
                 </span>
               </div>
             </div>
@@ -109,7 +110,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               <div className="space-y-1.5">
                 <div className="flex justify-between text-neutral-600">
                   <span>
-                    Add <strong className="text-neutral-950">{config.currencySymbol}{freeShippingNeeded.toFixed(2)}</strong> for Free Courier
+                    আরও <strong className="text-neutral-950">{config.currencySymbol}{formatPrice(freeShippingNeeded)}</strong> যোগ করলে ফ্রি ডেলিভারি!
                   </span>
                   <span className="font-mono font-semibold">{Math.round(freeShippingProgress)}%</span>
                 </div>
@@ -175,7 +176,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                           Size: {item.selectedSize}
                         </span>
                         <span className="text-[11px] text-neutral-500 font-mono">
-                          {config.currencySymbol}{item.product.price.toFixed(2)} ea
+                          {config.currencySymbol}{formatPrice(item.product.price)} / প্রতিটি
                         </span>
                       </div>
                     </div>
@@ -198,8 +199,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       </div>
 
                       <span className="text-xs font-bold text-neutral-950 font-mono">
-                        {config.currencySymbol}
-                        {(item.product.price * item.quantity).toFixed(2)}
+                        {config.currencySymbol}{formatPrice(item.product.price * item.quantity)}
                       </span>
                     </div>
                   </div>
@@ -236,7 +236,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                         type="text"
                         value={couponInput}
                         onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
-                        placeholder="Promo code (e.g. WELCOME15)"
+                        placeholder={`Promo code (e.g. ${coupons.find((c) => c.isActive)?.code || 'BISMILLAH10'})`}
                         className="w-full pl-8 pr-3 py-2 text-xs uppercase font-mono bg-white border border-neutral-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-neutral-950"
                       />
                       <Tag className="w-3.5 h-3.5 text-neutral-400 absolute left-2.5 top-2.5" />
@@ -266,31 +266,33 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               <div className="space-y-1.5 text-xs text-neutral-600 pt-2 border-t border-neutral-200/80">
                 <div className="flex justify-between">
                   <span>Subtotal</span>
-                  <span className="font-mono text-neutral-900">{config.currencySymbol}{subtotal.toFixed(2)}</span>
+                  <span className="font-mono text-neutral-900">{config.currencySymbol}{formatPrice(subtotal)}</span>
                 </div>
 
                 {appliedCoupon && (
                   <div className="flex justify-between text-emerald-700 font-medium">
                     <span>Discount ({appliedCoupon.code})</span>
-                    <span className="font-mono">-{config.currencySymbol}{discountAmount.toFixed(2)}</span>
+                    <span className="font-mono">-{config.currencySymbol}{formatPrice(discountAmount)}</span>
+                  </div>
+                )}
+
+                {estimatedTax > 0 && (
+                  <div className="flex justify-between">
+                    <span>Estimated Tax ({((config.taxRate ?? 0) * 100).toFixed(0)}%)</span>
+                    <span className="font-mono text-neutral-900">{config.currencySymbol}{formatPrice(estimatedTax)}</span>
                   </div>
                 )}
 
                 <div className="flex justify-between">
-                  <span>Estimated Tax ({(config.taxRate * 100).toFixed(0)}%)</span>
-                  <span className="font-mono text-neutral-900">{config.currencySymbol}{estimatedTax.toFixed(2)}</span>
-                </div>
-
-                <div className="flex justify-between">
-                  <span>Shipping & Courier</span>
+                  <span>Shipping & Courier (ঢাকা সিটি)</span>
                   <span className="font-mono text-neutral-900">
-                    {shippingCost === 0 ? <span className="text-emerald-700 font-bold uppercase text-[10px]">FREE</span> : `${config.currencySymbol}${shippingCost.toFixed(2)}`}
+                    {shippingCost === 0 ? <span className="text-emerald-700 font-bold uppercase text-[10px]">FREE</span> : `${config.currencySymbol}${formatPrice(shippingCost)}`}
                   </span>
                 </div>
 
                 <div className="flex justify-between text-sm font-bold text-neutral-950 pt-2 border-t border-neutral-200">
                   <span>Estimated Total</span>
-                  <span className="font-mono text-base">{config.currencySymbol}{grandTotal.toFixed(2)}</span>
+                  <span className="font-mono text-base">{config.currencySymbol}{formatPrice(grandTotal)}</span>
                 </div>
               </div>
 

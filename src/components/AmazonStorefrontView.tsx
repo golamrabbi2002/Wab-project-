@@ -62,6 +62,7 @@ interface AmazonStorefrontViewProps {
   wishlist: string[];
   recentlyViewedProducts?: Product[];
   onOpenAiAssistant: () => void;
+  onOpenPolicy?: (type: 'shipping' | 'returns' | 'privacy' | 'terms') => void;
   onSwitchTheme?: (theme: 'amazon' | 'classic') => void;
 }
 
@@ -89,6 +90,7 @@ export const AmazonStorefrontView: React.FC<AmazonStorefrontViewProps> = ({
   wishlist,
   recentlyViewedProducts = [],
   onOpenAiAssistant,
+  onOpenPolicy,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [justAddedId, setJustAddedId] = useState<string | null>(null);
@@ -104,25 +106,77 @@ export const AmazonStorefrontView: React.FC<AmazonStorefrontViewProps> = ({
     'Tops',
     'Bottoms',
     'Footwear',
+    'Beauty & Cosmetics',
     'Accessories',
-    'Household & Living',
+    'Kitchen & Dining',
+    'Electronics & Gadgets',
+    'Toys & Kids',
+    'Books & Stationery',
   ];
 
-  // Marketplace Curated Deal Rows (Home Preview Highlights)
-  const featuredPanjabis = products.filter((p) => (p.category || '').toLowerCase().includes('panjabi')).slice(0, 4);
-  const featuredSarees = products.filter((p) => (p.category || '').toLowerCase().includes('saree')).slice(0, 4);
-  const bestsellers = products.filter((p) => p.badges?.includes('Bestseller') || (p.stock || 0) > 0).slice(0, 4);
-  const budgetDeals = products.filter((p) => p.price <= 2500).slice(0, 4);
-  const householdItems = products.filter((p) => (p.category || '').toLowerCase().includes('house') || (p.category || '').toLowerCase().includes('living'));
-  const trendingFestive = products.filter((p) => (p.category || '').toLowerCase().includes('panjabi') || (p.category || '').toLowerCase().includes('saree')).slice(0, 10);
-  const homeFeaturedHighlights = products.filter((p) => p.featured || p.badges?.includes('Bestseller') || p.badges?.includes('Hot Deal')).slice(0, 8);
+  // Disjoint Home Showcase Picker so zero products repeat across cards and shelves
+  const usedHomeIds = new Set<string>();
+  const pickDisjoint = (pool: Product[], limit: number): Product[] => {
+    const picked: Product[] = [];
+    for (const item of pool) {
+      if (picked.length >= limit) break;
+      if (!usedHomeIds.has(item.id)) {
+        usedHomeIds.add(item.id);
+        picked.push(item);
+      }
+    }
+    return picked;
+  };
+
+  const featuredPanjabis = pickDisjoint(
+    products.filter((p) => (p.category || '').toLowerCase() === 'panjabi'),
+    4
+  );
+  const featuredSarees = pickDisjoint(
+    products.filter((p) => (p.category || '').toLowerCase() === 'saree'),
+    4
+  );
+  const bestsellers = pickDisjoint(
+    products.filter(
+      (p) =>
+        p.badges?.includes('Bestseller') &&
+        !['panjabi', 'saree'].includes((p.category || '').toLowerCase())
+    ),
+    4
+  );
+  const budgetDeals = pickDisjoint(
+    products.filter((p) => p.price <= 2500),
+    4
+  );
+  const kitchenAndBeautyItems = pickDisjoint(
+    products.filter((p) => {
+      const cat = (p.category || '').toLowerCase();
+      return cat === 'kitchen & dining' || cat === 'beauty & cosmetics';
+    }),
+    10
+  );
+  const trendingFestive = pickDisjoint(
+    products.filter((p) =>
+      ['footwear', 'three-piece', 'tops', 'accessories', 'electronics & gadgets', 'panjabi', 'saree'].includes(
+        (p.category || '').toLowerCase()
+      )
+    ),
+    10
+  );
+  const homeFeaturedHighlights = pickDisjoint(
+    [
+      ...products.filter((p) => p.featured || p.badges?.includes('Bestseller') || p.badges?.includes('Hot Deal')),
+      ...products,
+    ],
+    8
+  );
 
   const heroSlides = [
     {
       id: 'slide-kitchen',
       title: 'Shop kitchen\nmust-haves',
-      bengaliTag: 'আধুনিক কিচেনওয়্যার ও হোম অ্যাপ্লায়েন্স',
-      category: 'Household & Living',
+      bengaliTag: 'আধুনিক কিচেনওয়্যার, কুকওয়্যার ও ডাইনিং সেট',
+      category: 'Kitchen & Dining',
       image: kitchenImg,
       bgColor: '#edf4f2',
       badge: 'Featured Deal',
@@ -130,8 +184,8 @@ export const AmazonStorefrontView: React.FC<AmazonStorefrontViewProps> = ({
     {
       id: 'slide-beauty',
       title: 'Shop all\nthings beauty',
-      bengaliTag: 'প্রিমিয়াম স্কিনকেয়ার ও কসমেটিকস',
-      category: 'Accessories',
+      bengaliTag: 'প্রিমিয়াম স্কিনকেয়ার, সিরাম ও মেকআপ কসমেটিকস',
+      category: 'Beauty & Cosmetics',
       image: beautyImg,
       bgColor: '#fdf1ec',
       badge: 'Trending Now',
@@ -139,7 +193,7 @@ export const AmazonStorefrontView: React.FC<AmazonStorefrontViewProps> = ({
     {
       id: 'slide-sharp',
       title: 'Start looking\nsharp',
-      bengaliTag: 'অভিজাত রাজকীয় পাঞ্জাবি ও স্টাইলিশ কালেকশন',
+      bengaliTag: 'অভিজাত রাজকীয় পাঞ্জাবি ও প্রিমিয়াম কালেকশন',
       category: 'Panjabi',
       image: fashionImg,
       bgColor: '#f6f3ee',
@@ -148,17 +202,17 @@ export const AmazonStorefrontView: React.FC<AmazonStorefrontViewProps> = ({
     {
       id: 'slide-toys',
       title: 'Toys for\nlittle ones',
-      bengaliTag: 'শিশুদের নিরাপদ ও প্রিয় খেলনা সামগ্রী',
-      category: 'Household & Living',
+      bengaliTag: 'শিশুদের নিরাপদ খেলনা, পাজল ও লার্নিং কিট',
+      category: 'Toys & Kids',
       image: toysImg,
       bgColor: '#ebf5fb',
       badge: 'Top Rated',
     },
     {
       id: 'slide-pc',
-      title: 'Level up\nyour PC here',
-      bengaliTag: 'স্মার্ট ল্যাপটপ, গ্যাজেট ও টেক এক্সেসরিজ',
-      category: 'Accessories',
+      title: 'Level up\nyour tech gear',
+      bengaliTag: 'স্মার্টওয়াচ, ইয়ারবাড, ল্যাপটপ ও টেক এক্সেসরিজ',
+      category: 'Electronics & Gadgets',
       image: laptopImg,
       bgColor: '#f3ecf9',
       badge: 'Hot Deal',
@@ -166,8 +220,8 @@ export const AmazonStorefrontView: React.FC<AmazonStorefrontViewProps> = ({
     {
       id: 'slide-books',
       title: "Discover books\nyou can't put down",
-      bengaliTag: 'সেরা বই ও জীবনঘনিষ্ঠ সাহিত্য',
-      category: 'Household & Living',
+      bengaliTag: 'সেরা উপন্যাস, ইসলামিক ও সাহিত্য বই এবং স্টেশনারি',
+      category: 'Books & Stationery',
       image: booksImg,
       bgColor: '#fbf8f3',
       badge: 'Popular Reads',
@@ -508,6 +562,14 @@ export const AmazonStorefrontView: React.FC<AmazonStorefrontViewProps> = ({
               Footwear
             </button>
             <button
+              onClick={() => onNavigateCategory('beauty-cosmetics')}
+              className={`px-2 py-1 hover:border hover:border-white rounded transition-colors whitespace-nowrap cursor-pointer ${
+                activeCategorySlug === 'beauty-cosmetics' ? 'bg-[#37475a] border border-white font-bold text-[#febd69]' : 'text-neutral-200'
+              }`}
+            >
+              Beauty & Cosmetics
+            </button>
+            <button
               onClick={() => onNavigateCategory('accessories')}
               className={`px-2 py-1 hover:border hover:border-white rounded transition-colors whitespace-nowrap cursor-pointer ${
                 activeCategorySlug === 'accessories' ? 'bg-[#37475a] border border-white font-bold text-[#febd69]' : 'text-neutral-200'
@@ -516,12 +578,36 @@ export const AmazonStorefrontView: React.FC<AmazonStorefrontViewProps> = ({
               Accessories
             </button>
             <button
-              onClick={() => onNavigateCategory('household-living')}
+              onClick={() => onNavigateCategory('kitchen-dining')}
               className={`px-2 py-1 hover:border hover:border-white rounded transition-colors whitespace-nowrap cursor-pointer ${
-                activeCategorySlug === 'household-living' ? 'bg-[#37475a] border border-white font-bold text-[#febd69]' : 'text-neutral-200'
+                activeCategorySlug === 'kitchen-dining' ? 'bg-[#37475a] border border-white font-bold text-[#febd69]' : 'text-neutral-200'
               }`}
             >
-              Household & Living
+              Kitchen & Dining
+            </button>
+            <button
+              onClick={() => onNavigateCategory('electronics-gadgets')}
+              className={`px-2 py-1 hover:border hover:border-white rounded transition-colors whitespace-nowrap cursor-pointer ${
+                activeCategorySlug === 'electronics-gadgets' ? 'bg-[#37475a] border border-white font-bold text-[#febd69]' : 'text-neutral-200'
+              }`}
+            >
+              Gadgets
+            </button>
+            <button
+              onClick={() => onNavigateCategory('toys-kids')}
+              className={`px-2 py-1 hover:border hover:border-white rounded transition-colors whitespace-nowrap cursor-pointer ${
+                activeCategorySlug === 'toys-kids' ? 'bg-[#37475a] border border-white font-bold text-[#febd69]' : 'text-neutral-200'
+              }`}
+            >
+              Toys
+            </button>
+            <button
+              onClick={() => onNavigateCategory('books-stationery')}
+              className={`px-2 py-1 hover:border hover:border-white rounded transition-colors whitespace-nowrap cursor-pointer ${
+                activeCategorySlug === 'books-stationery' ? 'bg-[#37475a] border border-white font-bold text-[#febd69]' : 'text-neutral-200'
+              }`}
+            >
+              Books
             </button>
             <button
               onClick={() => onNavigateCategory('all')}
@@ -589,9 +675,12 @@ export const AmazonStorefrontView: React.FC<AmazonStorefrontViewProps> = ({
       {/* AUTHENTIC MOBILE SLIDING CAROUSEL (PEEK CARDS MATCHING SCREENSHOTS) */}
       {/* ------------------------------------------------------------------ */}
       <section className="relative overflow-hidden bg-[#eaeded] pb-2">
+        <h1 className="sr-only">
+          বিসমিল্লাহ কালেকশন (Bismillah Collection) — অফিশিয়াল বাংলাদেশ অনলাইন শপিং স্টোর
+        </h1>
 
         {/* Sliding Rounded Cards Track with Left & Right Card Peeking */}
-        <div className="w-full pt-3 sm:pt-4">
+        <div className="w-full pt-2 sm:pt-3">
           <div className="relative group max-w-[1450px] mx-auto">
             
             {/* Desktop Left / Right Arrow Chevrons */}
@@ -944,34 +1033,34 @@ export const AmazonStorefrontView: React.FC<AmazonStorefrontViewProps> = ({
       </section>
 
       {/* ------------------------------------------------------------------ */}
-      {/* HORIZONTAL CAROUSEL SHELF 1: HOUSEHOLD & LIVING / বালতি ও কিচেনওয়্যার */}
+      {/* HORIZONTAL CAROUSEL SHELF 1: KITCHEN, DINING & BEAUTY */}
       {/* ------------------------------------------------------------------ */}
-      {householdItems.length > 0 && (
+      {kitchenAndBeautyItems.length > 0 && (
         <section className="max-w-[1450px] mx-auto px-3 sm:px-6 pt-6 w-full">
           <div className="bg-white p-4 rounded-sm border border-neutral-300 shadow-sm">
             <div className="flex items-center justify-between mb-3">
               <div>
                 <h3 className="text-base sm:text-lg font-bold text-[#0f1111] flex items-center gap-2">
-                  <span>গৃহস্থালি, বালতি ও কিচেনওয়্যার সেরা ডিল</span>
+                  <span>কিচেন, কুকওয়্যার ও বিউটি কসমেটিকস সেরা ডিল</span>
                   <span className="text-[10px] bg-[#cc0c39] text-white px-2 py-0.5 font-bold rounded">
                     বিশেষ অফার
                   </span>
                 </h3>
                 <p className="text-xs text-neutral-500">
-                  আরএফএল বালতি, মেলামাইন ডিনার সেট, ফ্রাই প্যান ও কিচেন অ্যাপ্লায়েন্স
+                  গ্রানাইট ফ্রাই প্যান, ডিনার সেট, ইলেকট্রিক কেটলি, স্কিনকেয়ার সিরাম ও প্রিমিয়াম মেকআপ
                 </p>
               </div>
               <button
-                onClick={() => onNavigateCategory('household-living')}
+                onClick={() => onNavigateCategory('kitchen-dining')}
                 className="text-xs font-semibold text-[#007185] hover:text-[#c7511f] hover:underline whitespace-nowrap cursor-pointer"
               >
-                সবগুলো পেজে দেখুন ({householdItems.length}) →
+                কিচেন ও ডাইনিং পেজে দেখুন →
               </button>
             </div>
 
             {/* Horizontal Scroll Track */}
             <div className="flex gap-3 overflow-x-auto pb-2 scroll-smooth no-scrollbar">
-              {householdItems.map((p) => {
+              {kitchenAndBeautyItems.map((p) => {
                 const isJustAdded = justAddedId === p.id;
                 return (
                   <div
@@ -1038,20 +1127,20 @@ export const AmazonStorefrontView: React.FC<AmazonStorefrontViewProps> = ({
             <div className="flex items-center justify-between mb-3">
               <div>
                 <h3 className="text-base sm:text-lg font-bold text-[#0f1111] flex items-center gap-2">
-                  <span>জনপ্রিয় পাঞ্জাবি ও এক্সক্লুসিভ শাড়ি কালেকশন</span>
+                  <span>জনপ্রিয় ফ্যাশন, ফুটওয়্যার ও লাইফস্টাইল কালেকশন</span>
                   <span className="text-[10px] bg-[#febd69] text-[#111] px-2 py-0.5 font-bold rounded">
                     #১ ট্রেন্ডিং
                   </span>
                 </h3>
                 <p className="text-xs text-neutral-500">
-                  ১০০% পিওর সুতি, জামদানি ও রয়্যাল জ্যাকার্ড ফেব্রিক
+                  থ্রি-পিস, লেদার লোফার, ঘড়ি, স্মার্ট গ্যাজেট ও শার্ট সমাহার
                 </p>
               </div>
               <button
-                onClick={() => onNavigateCategory('panjabi')}
+                onClick={() => onNavigateCategory('bestsellers')}
                 className="text-xs font-semibold text-[#007185] hover:text-[#c7511f] hover:underline whitespace-nowrap cursor-pointer"
               >
-                পাঞ্জাবি পেজে দেখুন →
+                বেস্টসেলার পেজে দেখুন →
               </button>
             </div>
 
@@ -1307,8 +1396,25 @@ export const AmazonStorefrontView: React.FC<AmazonStorefrontViewProps> = ({
             <h4 className="font-bold text-white mb-2 text-sm">আমাদের জানুন</h4>
             <ul className="space-y-1.5 text-neutral-400">
               <li>{config.brandName} পরিচিতি</li>
-              <li>১০০% জেনুইন ফেব্রিক গ্যারান্টি</li>
-              <li>কারিগরদের গল্প</li>
+              <li>১০০% জেনুইন ফেব্রিক ও কোয়ালিটি গ্যারান্টি</li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onOpenPolicy?.('terms')}
+                  className="hover:text-[#febd69] transition-colors cursor-pointer text-left"
+                >
+                  বিক্রয় ও ব্যবহারের শর্তাবলি
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onOpenPolicy?.('privacy')}
+                  className="hover:text-[#febd69] transition-colors cursor-pointer text-left"
+                >
+                  গ্রাহকের গোপনীয়তা ও নিরাপত্তা নীতি
+                </button>
+              </li>
             </ul>
           </div>
 
@@ -1316,9 +1422,25 @@ export const AmazonStorefrontView: React.FC<AmazonStorefrontViewProps> = ({
             <h4 className="font-bold text-white mb-2 text-sm">পেমেন্ট ও ডেলিভারি</h4>
             <ul className="space-y-1.5 text-neutral-400">
               <li>সারা বাংলাদেশে ক্যাশ অন ডেলিভারি</li>
-              <li>বিকাশ / নগদ ইনস্ট্যান্ট পেমেন্ট</li>
-              <li>৭ দিনের ফ্রি সাইজ এক্সচেঞ্জ পলিসি</li>
-              <li>ঢাকা সিটিতে ২৪-৪৮ ঘণ্টায় হোম ডেলিভারি</li>
+              <li>বিকাশ / নগদ / রকেট পেমেন্ট</li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onOpenPolicy?.('shipping')}
+                  className="hover:text-[#febd69] transition-colors cursor-pointer text-left"
+                >
+                  ঢাকা ও ৬৪ জেলা ডেলিভারি চার্জ ও সময়সূচি →
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onOpenPolicy?.('returns')}
+                  className="hover:text-[#febd69] transition-colors cursor-pointer text-left"
+                >
+                  ৭ দিনের ফ্রি সাইজ এক্সচেঞ্জ ও ওপেন-বক্স নীতি →
+                </button>
+              </li>
             </ul>
           </div>
 
@@ -1328,16 +1450,32 @@ export const AmazonStorefrontView: React.FC<AmazonStorefrontViewProps> = ({
               <li>হটলাইন: {config.contactPhone}</li>
               <li>ইমেইল: {config.contactEmail}</li>
               <li>ঠিকানা: {config.studioAddress}</li>
+              <li className="pt-1 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={onOpenOrderTracking}
+                  className="px-2.5 py-1 bg-[#37475a] hover:bg-[#485b73] text-[#febd69] rounded text-[11px] font-bold cursor-pointer"
+                >
+                  📦 অর্ডার ট্র্যাক করুন
+                </button>
+                <button
+                  type="button"
+                  onClick={onOpenSizeGuide}
+                  className="px-2.5 py-1 bg-[#37475a] hover:bg-[#485b73] text-white rounded text-[11px] font-bold cursor-pointer"
+                >
+                  📏 সাইজ গাইড
+                </button>
+              </li>
             </ul>
           </div>
 
           <div>
             <h4 className="font-bold text-white mb-2 text-sm">নিরাপত্তা ও বিশ্বাসযোগ্যতা</h4>
             <ul className="space-y-1.5 text-neutral-400">
-              <li>✓ ১০০% আসল কোয়ালিটি পণ্য</li>
-              <li>✓ পার্সেল খুলে কাপড় দেখে নেওয়ার সুযোগ</li>
-              <li>✓ ঢাকা সিটিতে ২৪-৪৮ ঘণ্টায় ডেলিভারি</li>
-              <li>✓ ৭ দিনের ফ্রি সাইজ এক্সচেঞ্জ সুবিধা</li>
+              <li>✓ ১০০% আসল ও যাচাইকৃত পণ্য</li>
+              <li>✓ পার্সেল খুলে দেখে মূল্য পরিশোধের সুবিধা</li>
+              <li>✓ ঢাকা সিটিতে ২৪-৪৮ ঘণ্টায় হোম ডেলিভারি</li>
+              <li>✓ ৭ দিনের ফ্রি সাইজ এক্সচেঞ্জ গ্যারান্টি</li>
             </ul>
           </div>
         </div>

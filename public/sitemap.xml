@@ -3,83 +3,100 @@
         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9
         http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
-  
-  <!-- Primary Storefront Home -->
   <url>
     <loc>https://bismillah-collection.netlify.app/</loc>
-    <lastmod>2026-08-28</lastmod>
-    <changefreq>always</changefreq>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
-
-  <!-- Collection & Catalog Routes -->
   <url>
-    <loc>https://bismillah-collection.netlify.app/#collection</loc>
-    <lastmod>2026-08-28</lastmod>
+    <loc>https://bismillah-collection.netlify.app/category/all</loc>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
-    <loc>https://bismillah-collection.netlify.app/#panjabi</loc>
-    <lastmod>2026-08-28</lastmod>
+    <loc>https://bismillah-collection.netlify.app/category/panjabi</loc>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.90</priority>
   </url>
   <url>
-    <loc>https://bismillah-collection.netlify.app/#saree</loc>
-    <lastmod>2026-08-28</lastmod>
+    <loc>https://bismillah-collection.netlify.app/category/saree</loc>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.90</priority>
   </url>
   <url>
-    <loc>https://bismillah-collection.netlify.app/#three-piece</loc>
-    <lastmod>2026-08-28</lastmod>
+    <loc>https://bismillah-collection.netlify.app/category/three-piece</loc>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.90</priority>
   </url>
   <url>
-    <loc>https://bismillah-collection.netlify.app/#shirts</loc>
-    <lastmod>2026-08-28</lastmod>
+    <loc>https://bismillah-collection.netlify.app/category/tops</loc>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://bismillah-collection.netlify.app/#eid-collection</loc>
-    <lastmod>2026-08-28</lastmod>
+    <loc>https://bismillah-collection.netlify.app/category/bottoms</loc>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.95</priority>
-  </url>
-  <url>
-    <loc>https://bismillah-collection.netlify.app/#winter-collection</loc>
-    <lastmod>2026-08-28</lastmod>
-    <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
-
-  <!-- Customer Support, Order Tracking & Policies -->
   <url>
-    <loc>https://bismillah-collection.netlify.app/#track</loc>
-    <lastmod>2026-08-28</lastmod>
+    <loc>https://bismillah-collection.netlify.app/category/footwear</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://bismillah-collection.netlify.app/category/beauty-cosmetics</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://bismillah-collection.netlify.app/category/accessories</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://bismillah-collection.netlify.app/category/kitchen-dining</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://bismillah-collection.netlify.app/category/electronics-gadgets</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://bismillah-collection.netlify.app/category/toys-kids</loc>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.80</priority>
   </url>
   <url>
-    <loc>https://bismillah-collection.netlify.app/#cart</loc>
-    <lastmod>2026-08-28</lastmod>
+    <loc>https://bismillah-collection.netlify.app/category/books-stationery</loc>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.75</priority>
+    <priority>0.80</priority>
   </url>
   <url>
-    <loc>https://bismillah-collection.netlify.app/#about</loc>
-    <lastmod>2026-08-28</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.70</priority>
+    <loc>https://bismillah-collection.netlify.app/category/deals</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.80</priority>
   </url>
   <url>
-    <loc>https://bismillah-collection.netlify.app/#policy</loc>
-    <lastmod>2026-08-28</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.60</priority>
+    <loc>https://bismillah-collection.netlify.app/category/bestsellers</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.80</priority>
   </url>
-
 </urlset>

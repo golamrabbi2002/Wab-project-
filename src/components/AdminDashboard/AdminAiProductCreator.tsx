@@ -4,6 +4,9 @@ import { AiProductGeneratorService, AiGeneratedProductDraft } from '../../servic
 import { ImageOptimizer } from '../../utils/imageOptimizer';
 import { FirebaseStorageService } from '../../services/firebaseStorageService';
 import { GoogleDriveSheetService } from '../../services/googleDriveSheetService';
+import panjabiPresetImg from '../../assets/images/product_panjabi_royal_1797037768104.jpg';
+import sareePresetImg from '../../assets/images/product_saree_jamdani_1797037767899.jpg';
+import householdPresetImg from '../../assets/images/kitchen_appliances_aesthetic_1794162224458.jpg';
 import {
   Sparkles,
   Upload,
@@ -164,7 +167,7 @@ export const AdminAiProductCreator: React.FC<AdminAiProductCreatorProps> = ({
 
       const enrichedDraft = {
         ...draft,
-        image: userImages[0] || 'https://images.unsplash.com/photo-1584820927498-cfe5211fd8bf?q=80&w=800&auto=format&fit=crop',
+        image: userImages[0] || householdPresetImg,
         additionalImages: userImages.length > 1 ? userImages.slice(1) : []
       };
 
@@ -197,7 +200,7 @@ export const AdminAiProductCreator: React.FC<AdminAiProductCreatorProps> = ({
   };
 
   const handlePublishDraft = (draft: AiGeneratedProductDraft, customImage?: string) => {
-    const primaryImg = customImage || (draft as any).image || (uploadedImages[0] || 'https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?q=80&w=800&auto=format&fit=crop');
+    const primaryImg = customImage || (draft as any).image || (uploadedImages[0] || panjabiPresetImg);
     const extraImages = (draft as any).additionalImages || (uploadedImages.length > 1 ? uploadedImages.slice(1) : []);
     
     const newProd: Product = {
@@ -411,38 +414,40 @@ export const AdminAiProductCreator: React.FC<AdminAiProductCreatorProps> = ({
                 onChange={(e) => setSelectedCategory(e.target.value)}
                 className="bg-neutral-800 border border-neutral-700 text-neutral-300 text-xs rounded-lg py-1.5 px-2.5 focus:outline-none focus:border-amber-400"
               >
-                <option value="Auto">✨ অটো-ডিটেক্ট (যে কোনো পণ্য - বালতি, পোশাক, জুতো ইত্যাদি)</option>
-                <option value="Household & Living">গৃহস্থালী ও প্লাস্টিক সামগ্রী (Household / বালতি)</option>
-                <option value="Footwear">জুতো ও স্নিকার্স (Footwear)</option>
+                <option value="Auto">✨ অটো-ডিটেক্ট (যে কোনো পণ্য)</option>
                 <option value="Panjabi">Panjabi (পাঞ্জাবি)</option>
                 <option value="Saree">Saree (শাড়ি)</option>
                 <option value="Three-Piece">Three-Piece (থ্রি-পিস)</option>
-                <option value="Kurtis">Kurtis (কুর্তি)</option>
-                <option value="Tops">Tops / Shirts</option>
-                <option value="Accessories">Accessories & Bags</option>
-                <option value="Electronics">Electronics & Appliances</option>
-                <option value="General">অন্যান্য সাধারণ পণ্য (General)</option>
+                <option value="Tops">Tops / Shirts (শার্ট ও টপস)</option>
+                <option value="Bottoms">Bottoms / Chinos / Denim</option>
+                <option value="Footwear">Footwear (জুতো ও স্নিকার্স)</option>
+                <option value="Beauty & Cosmetics">Beauty & Cosmetics (মেকআপ ও স্কিনকেয়ার)</option>
+                <option value="Accessories">Accessories (ঘড়ি, ব্যাগ ও ওয়ালেট)</option>
+                <option value="Kitchen & Dining">Kitchen & Dining (কিচেন ও ডাইনিং)</option>
+                <option value="Electronics & Gadgets">Electronics & Gadgets (গ্যাজেট ও টেক)</option>
+                <option value="Toys & Kids">Toys & Kids (খেলনা ও শিশুদের পণ্য)</option>
+                <option value="Books & Stationery">Books & Stationery (বই ও স্টেশনারি)</option>
               </select>
 
               {/* Quick Preset Buttons */}
               <div className="hidden sm:flex items-center gap-1">
                 <button
                   type="button"
-                  onClick={() => applyPresetImage('https://images.unsplash.com/photo-1584820927498-cfe5211fd8bf?q=80&w=800&auto=format&fit=crop', 'ভার্জিন প্লাস্টিক বালতি ১৬ লিটার', 450)}
+                  onClick={() => applyPresetImage(householdPresetImg, 'হোম অ্যান্ড কিচেন অরগানাইজার সেট', 1450)}
                   className="px-2 py-1 bg-neutral-850 hover:bg-neutral-800 text-[10px] text-amber-300 rounded border border-neutral-750"
                 >
-                  + বালতি (Bucket)
+                  + গৃহস্থালি সেট
                 </button>
                 <button
                   type="button"
-                  onClick={() => applyPresetImage('https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?q=80&w=800&auto=format&fit=crop', 'কটন পাঞ্জাবি ব্লু', 1850)}
+                  onClick={() => applyPresetImage(panjabiPresetImg, 'কটন পাঞ্জাবি নেভি ব্লু', 1850)}
                   className="px-2 py-1 bg-neutral-850 hover:bg-neutral-800 text-[10px] text-amber-300 rounded border border-neutral-750"
                 >
                   + পাঞ্জাবি
                 </button>
                 <button
                   type="button"
-                  onClick={() => applyPresetImage('https://images.unsplash.com/photo-1610030469983-98e550d6193c?q=80&w=800&auto=format&fit=crop', 'বেনারসি সিল্ক শাড়ি লাল', 3500)}
+                  onClick={() => applyPresetImage(sareePresetImg, 'বেনারসি ও জামদানি সিল্ক শাড়ি', 3500)}
                   className="px-2 py-1 bg-neutral-850 hover:bg-neutral-800 text-[10px] text-amber-300 rounded border border-neutral-750"
                 >
                   + শাড়ি
@@ -525,7 +530,7 @@ export const AdminAiProductCreator: React.FC<AdminAiProductCreatorProps> = ({
                   <div className="flex gap-4 items-start">
                     <div className="w-24 h-32 rounded-xl bg-neutral-900 border border-neutral-700 overflow-hidden shrink-0">
                       <img
-                        src={(latestDraft as any).image || (uploadedImages[0] || 'https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?q=80&w=800&auto=format&fit=crop')}
+                        src={(latestDraft as any).image || (uploadedImages[0] || panjabiPresetImg)}
                         alt=""
                         className="w-full h-full object-cover"
                       />

@@ -79,7 +79,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, config, o
         id: `cust-${Date.now()}`,
         email: cleanEmail,
         name: name.trim() || (cleanEmail.includes('@') ? cleanEmail.split('@')[0].replace(/[._-]/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : 'Customer'),
-        avatar: `https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200&auto=format&fit=crop`,
+        avatar: './favicon.svg',
         phone: '',
         shippingAddress: {
           street: '',
@@ -114,7 +114,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, config, o
         id: `cust-${Date.now()}`,
         email: cleanEmail,
         name: name.trim() || (cleanEmail.includes('@') ? cleanEmail.split('@')[0].replace(/[._-]/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : 'Customer'),
-        avatar: `https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200&auto=format&fit=crop`,
+        avatar: './favicon.svg',
         phone: '',
         shippingAddress: {
           street: '',
@@ -140,9 +140,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, config, o
         {/* Header */}
         <div className="p-6 border-b border-neutral-200 bg-[#faf9f6] flex items-center justify-between">
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-widest text-neutral-400">Atelier Membership</span>
+            <span className="text-[10px] font-bold uppercase tracking-widest text-neutral-400">Bismillah Membership</span>
             <h3 className="font-serif text-xl font-bold text-neutral-950">
-              {mode === 'signin' ? 'Welcome Back' : 'Create Atelier Account'}
+              {mode === 'signin' ? 'Welcome Back' : 'Create Member Account'}
             </h3>
           </div>
           <button
@@ -301,7 +301,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, config, o
               type="submit"
               className="w-full py-3 bg-neutral-950 hover:bg-neutral-800 text-white font-bold text-xs uppercase tracking-widest rounded-lg transition-all shadow-md mt-1 active:scale-98"
             >
-              {mode === 'signin' ? 'Sign In to Atelier' : 'Create Account'}
+              {mode === 'signin' ? 'Sign In to Bismillah Collection' : 'Create Account'}
             </button>
           </form>
 

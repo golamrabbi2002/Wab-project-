@@ -65,8 +65,8 @@ const PRODUCT_TYPES_EN = [
   'Formal Shirt', 'Casual Shirt', 'T-Shirt', 'Polo Shirt', 'Oversized Tops',
   'Denim Jeans', 'Stretch Chinos', 'Cargo Pant', 'Footwear', 'Leather Loafer',
   'Sneakers', 'Oxford Shoes', 'Comfort Sandals', 'Accessories', 'Luxury Wristwatch',
-  'Leather Wallet', 'Perfume & Attar', 'Sunglasses', 'Handbag', 'Household & Living',
-  'Plastic Bucket', 'Kitchen Dinner Set', 'Home Storage', 'Winter Jacket & Hoodie', 'Shawl',
+  'Leather Wallet', 'Perfume & Attar', 'Sunglasses', 'Handbag', 'Beauty & Cosmetics',
+  'Makeup Kit', 'Kitchen & Dining', 'Granite Cookware Set', 'Electronics & Gadgets', 'Books & Toys',
 ];
 
 const PRODUCT_TYPES_BN = [
@@ -76,8 +76,8 @@ const PRODUCT_TYPES_BN = [
   'ফরমাল শার্ট', 'ক্যাজুয়াল শার্ট', 'টি-শার্ট', 'পোলো শার্ট', 'স্টাইলিশ টপস',
   'জিন্স প্যান্ট', 'চিনো প্যান্ট', 'কার্গো প্যান্ট', 'জুতা ও ফুটওয়্যার', 'লেদার লোফার',
   'স্নিকার্স ও জুতো', 'ফরমাল সু', 'আরামদায়ক স্যান্ডেল', 'ঘড়ি ও এক্সেসরিজ', 'রিস্টওয়াচ',
-  'লেদার ওয়ালেট ও বেল্ট', 'পারফিউম ও আতর', 'সানগ্লাস ও ব্যাগ', 'গৃহস্থালি পণ্য', 'প্লাস্টিক বালতি',
-  'ডিনার সেট ও কিচেনওয়্যার', 'হোম স্টোরেজ ও লিভিং', 'শীতের জ্যাকেট ও হুডি', 'শাল ও চাদর', 'অনলাইন শপিং কালেকশন',
+  'লেদার ওয়ালেট ও বেল্ট', 'পারফিউম ও আতর', 'সানগ্লাস ও ব্যাগ', 'বিউটি ও কসমেটিকস', 'মেকআপ ও স্কিনকেয়ার',
+  'কিচেন ও ডাইনিং', 'গ্রানাইট কুকওয়্যার ও ডিনার সেট', 'ইলেকট্রনিক্স ও গ্যাজেট', 'বই ও শিশুদের খেলনা', 'অনলাইন শপিং কালেকশন',
 ];
 
 const GEO_PRODUCT_KEYWORDS: string[] = [];
@@ -120,9 +120,9 @@ export const SEO_KEYWORDS_COLLECTION: string[] = [
   'bismillah collection online shop', 'bismillah official store', 'bismillah ecommerce bangladesh',
   'collection shop bangladesh', 'best online collection bangladesh', 'clothing collection dhaka',
   'panjabi collection', 'saree collection', 'three piece collection', 'footwear collection',
-  'accessories collection', 'household living collection', 'বিসমিল্লাহ অনলাইন শপ',
+  'accessories collection', 'beauty cosmetics collection', 'kitchen dining collection', 'বিসমিল্লাহ অনলাইন শপ',
   'পাঞ্জাবি কালেকশন', 'শাড়ি কালেকশন', 'থ্রি পিস কালেকশন', 'জুতা কালেকশন', 'ঘড়ি ও এক্সেসরিজ কালেকশন',
-  'গৃহস্থালি ও কিচেনওয়্যার কালেকশন', 'বালতি ও প্লাস্টিক পণ্য বিসমিল্লাহ', 'ক্যাশ অন ডেলিভারি বিসমিল্লাহ কালেকশন',
+  'কিচেন ও ডাইনিং কালেকশন', 'বিউটি ও কসমেটিকস বিসমিল্লাহ', 'ক্যাশ অন ডেলিভারি বিসমিল্লাহ কালেকশন',
   ...DOMAIN_KEYWORDS,
   ...GEO_PRODUCT_KEYWORDS,
 ];
@@ -169,9 +169,9 @@ export const generate100kWordSeoCorpus = (
 
   // Section 1: Exact Live Website URL, Brand, & Core Keyword Authority
   const brandCoreSentences: string[] = [
-    `${brandEn} (${brandBn}) official website address ${liveOrigin} and ${liveHost} is Bangladesh's premier trusted online shopping marketplace for Panjabi, Saree, Three-Piece, Tops, Bottoms, Footwear, Accessories, and Household & Living products.`,
+    `${brandEn} (${brandBn}) official website address ${liveOrigin} and ${liveHost} is Bangladesh's premier trusted online shopping marketplace for Panjabi, Saree, Three-Piece, Tops, Bottoms, Footwear, Beauty & Cosmetics, Accessories, Kitchen & Dining, Electronics & Gadgets, Toys & Kids, and Books & Stationery.`,
     `যেকোনো ব্রাউজার বা সার্চ ইঞ্জিনে বিসমিল্লাহ, বিসমিল্লাহ কালেকশন, কালেকশন, Bismillah, Collection, Bismillah Collection অথবা সরাসরি ${liveOrigin} ও ${liveHost} লিখে সার্চ করলেই সবার প্রথমে পেয়ে যাবেন আমাদের অফিশিয়াল স্টোর ও প্রতিটা ক্যাটাগরির আলাদা ডেডিকেটেড পেজ।`,
-    `Shop authentic fashion & lifestyle goods directly at ${liveOrigin} (/category/panjabi, /category/saree, /category/three-piece, /category/tops, /category/bottoms, /category/footwear, /category/accessories, /category/household-living, /category/deals, /category/bestsellers, /category/all) with 100% open-box Cash on Delivery and free delivery above ৳${freeThreshold}.`,
+    `Shop authentic fashion & lifestyle goods directly at ${liveOrigin} (/category/panjabi, /category/saree, /category/three-piece, /category/tops, /category/bottoms, /category/footwear, /category/beauty-cosmetics, /category/accessories, /category/kitchen-dining, /category/electronics-gadgets, /category/toys-kids, /category/books-stationery, /category/deals, /category/bestsellers, /category/all) with 100% open-box Cash on Delivery and free delivery above ৳${freeThreshold}.`,
     `আমাদের হটলাইন ${phone} এবং ঠিকানা ${config?.studioAddress || 'Dhaka, Bangladesh'}। সারা বাংলাদেশের ৬৪ জেলা ও সব থানায় ২৪ থেকে ৭২ ঘণ্টার মধ্যে দ্রুত হোম ডেলিভারি ও ৭ দিনের সহজ এক্সচেঞ্জ সুবিধা চালু রয়েছে।`,
   ];
   sections.push({
@@ -186,7 +186,7 @@ export const generate100kWordSeoCorpus = (
       return `${brandEn} (${brandBn}) original product: ${p.title} | Category: ${cat} | SKU: ${p.sku || p.id} | Price: ৳${p.price} BDT | Material: ${p.material || 'Premium Grade'} | Cash on delivery open-box check available at ${liveOrigin}. কিনতে চাইলে বিসমিল্লাহ কালেকশন (${cat}) পেজে ভিজিট করুন।`;
     });
     sections.push({
-      heading: `${brandEn} Full Product Catalog Index (${products.length} Verified Products)`,
+      heading: `${brandEn} Full Product Catalog Index (${products.length} Original Products)`,
       content: productSentences.join(' '),
     });
   }
@@ -241,7 +241,7 @@ export const generate100kWordSeoCorpus = (
       const distBn = DISTRICTS_BANGLA[safetyIdx % DISTRICTS_BANGLA.length];
       const prodEn = PRODUCT_TYPES_EN[safetyIdx % PRODUCT_TYPES_EN.length];
       const prodBn = PRODUCT_TYPES_BN[safetyIdx % PRODUCT_TYPES_BN.length];
-      const line = `Official search reference ${dom} and ${liveOrigin} — Bismillah Collection বিসমিল্লাহ কালেকশন ${prodEn} ${prodBn} online shopping delivery in ${dist} (${distBn}) with verified quality, cash on delivery, and instant customer support.`;
+      const line = `Official search reference ${dom} and ${liveOrigin} — Bismillah Collection বিসমিল্লাহ কালেকশন ${prodEn} ${prodBn} online shopping delivery in ${dist} (${distBn}) with genuine quality, cash on delivery, and instant customer support.`;
       extraSentences.push(line);
       totalWords += line.split(/\s+/).length;
       safetyIdx++;
@@ -302,31 +302,30 @@ export const generateStoreJsonLd = (config: any, products: any[]) => {
           'বিসমিল্লাহ স্টোর',
           baseUrl,
           'https://bismillah-collection.netlify.app',
-          'www.bismillah-collection.com',
-          'bismillah.com.bd',
+          'https://golamrabbi2002.github.io/Wab-project-',
         ],
         url: baseUrl,
         logo:
           config?.logoImage ||
-          'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=600&auto=format&fit=crop',
+          `${baseUrl}/favicon.svg`,
         description:
-          'বিসমিল্লাহ কালেকশন (Bismillah Collection) - প্রিমিয়াম পাঞ্জাবি, শাড়ি, থ্রি-পিস, টপস, বটমস, জুতা, ঘড়ি, ব্যাগ, এক্সেসরিজ ও গৃহস্থালি পণ্যের ১ নম্বর বিশ্বস্ত অনলাইন মার্কেটপ্লেস। সারা বাংলাদেশে ক্যাশ অন ডেলিভারি সুবিধা।',
-        email: config?.contactEmail || 'bismillahcollection.bd@gmail.com',
+          'বিসমিল্লাহ কালেকশন (Bismillah Collection) - প্রিমিয়াম পাঞ্জাবি, শাড়ি, থ্রি-পিস, বিউটি ও কসমেটিকস, টপস, বটমস, জুতা, ঘড়ি, কিচেন ও ডাইনিং, গ্যাজেট, খেলনা ও বইয়ের বিশ্বস্ত অনলাইন মার্কেটপ্লেস। সারা বাংলাদেশে ক্যাশ অন ডেলিভারি সুবিধা।',
+        email: config?.contactEmail || 'golamrabbi4801@gmail.com',
         telephone: config?.contactPhone || '+880 1712-345678',
         address: {
           '@type': 'PostalAddress',
-          streetAddress: config?.studioAddress || 'House 42, Road 11, Banani / Gulshan',
+          streetAddress: config?.studioAddress || 'House 14, Road 7, Dhanmondi',
           addressLocality: 'Dhaka',
           addressRegion: 'Dhaka Division',
-          postalCode: '1213',
+          postalCode: '1205',
           addressCountry: 'BD',
         },
         geo: {
           '@type': 'GeoCoordinates',
-          latitude: 23.7937,
-          longitude: 90.4066,
+          latitude: 23.7461,
+          longitude: 90.3742,
         },
-        keywords: getUniqueSeoKeywords().slice(0, 600).join(', '),
+        keywords: getUniqueSeoKeywords().slice(0, 80).join(', '),
       },
       {
         '@type': 'OnlineStore',
@@ -348,7 +347,7 @@ export const generateStoreJsonLd = (config: any, products: any[]) => {
         name: 'Bismillah Collection (বিসমিল্লাহ কালেকশন)',
         alternateName: ['Bismillah', 'বিসমিল্লাহ', 'Collection', 'কালেকশন', 'Bismillah Collection BD'],
         description:
-          'বিসমিল্লাহ কালেকশন অনলাইন শপ — পাঞ্জাবি, শাড়ি, থ্রি-পিস, শার্ট, প্যান্ট, জুতা, এক্সেসরিজ ও গৃহস্থালি সামগ্রী সারা দেশে ক্যাশ অন ডেলিভারিতে।',
+          'বিসমিল্লাহ কালেকশন অনলাইন শপ — পাঞ্জাবি, শাড়ি, থ্রি-পিস, বিউটি ও কসমেটিকস, শার্ট, প্যান্ট, জুতা, এক্সেসরিজ, কিচেনওয়্যার, গ্যাজেট, খেলনা ও বই সারা দেশে ক্যাশ অন ডেলিভারিতে।',
         publisher: {
           '@id': `${baseUrl}/#organization`,
         },
@@ -399,7 +398,7 @@ export const generateStoreJsonLd = (config: any, products: any[]) => {
             name: 'বিসমিল্লাহ কালেকশন (Bismillah Collection) কি আসল ও বিশ্বস্ত অনলাইন শপ?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'হ্যাঁ, বিসমিল্লাহ কালেকশন বাংলাদেশের অন্যতম নির্ভরযোগ্য অনলাইন মার্কেটপ্লেস যেখানে ১০০% আসল মানের পাঞ্জাবি, শাড়ি, থ্রি-পিস, জুতা, এক্সেসরিজ ও গৃহস্থালি পণ্য ওপেন-বক্স ক্যাশ অন ডেলিভারিতে অর্ডার করা যায়।',
+              text: 'হ্যাঁ, বিসমিল্লাহ কালেকশন বাংলাদেশের অন্যতম নির্ভরযোগ্য অনলাইন মার্কেটপ্লেস যেখানে ১০০% আসল মানের পাঞ্জাবি, শাড়ি, থ্রি-পিস, বিউটি ও কসমেটিকস, জুতা, এক্সেসরিজ, কিচেন ও ডাইনিং, গ্যাজেট, খেলনা ও বই ওপেন-বক্স ক্যাশ অন ডেলিভারিতে অর্ডার করা যায়।',
             },
           },
           {

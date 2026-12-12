@@ -131,6 +131,7 @@ export interface StoreConfig {
   rocketMerchantNumber?: string;
   // Theme switcher: 'amazon' (Amazon e-commerce launcher design) | 'classic' (Bismillah Boutique Atelier)
   storefrontTheme?: 'amazon' | 'classic';
+  catalogVersion?: string;
   updatedAt?: string;
 }
 

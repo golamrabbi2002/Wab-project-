@@ -27,7 +27,6 @@ import {
   getAllCategoryCards,
   categoryToSlug,
 } from './utils/categoryConfig';
-import { generateStoreJsonLd } from './services/seoKeywords';
 import { SecurityService } from './services/securityService';
 import {
   Sparkles,
@@ -180,30 +179,41 @@ export const App: React.FC = () => {
   useEffect(() => {
     loadState();
 
-    // Initialize Firestore defaults if needed and subscribe to real-time updates
+    let isMounted = true;
+    let unsubProducts: (() => void) | null = null;
+
+    // Initialize Firestore defaults (upgrade & clean stale cloud items) before subscribing to live product stream
     const currentLocalConfig = storageService.getConfig();
     const currentLocalProducts = storageService.getProducts();
-    FirestoreSyncService.initDefaults(currentLocalConfig, currentLocalProducts).catch(console.warn);
+
+    (async () => {
+      try {
+        await FirestoreSyncService.initDefaults(currentLocalConfig, currentLocalProducts);
+      } catch (err) {
+        console.warn('Firestore initialization notice:', err);
+      }
+      if (!isMounted) return;
+      unsubProducts = FirestoreSyncService.subscribeProducts((cloudProducts) => {
+        if (!isMounted) return;
+        if (cloudProducts && Array.isArray(cloudProducts)) {
+          if (cloudProducts.length > 0) {
+            setProducts(cloudProducts);
+            storageService.setProductsFromCloud(cloudProducts);
+          } else {
+            // If Firestore collection is newly initializing
+            const localProducts = storageService.getProducts();
+            if (localProducts.length > 0) {
+              setProducts(localProducts);
+            }
+          }
+        }
+      });
+    })();
 
     const unsubConfig = FirestoreSyncService.subscribeConfig((cloudConfig) => {
       if (cloudConfig) {
         setConfig(cloudConfig);
         storageService.setConfigFromCloud(cloudConfig);
-      }
-    });
-
-    const unsubProducts = FirestoreSyncService.subscribeProducts((cloudProducts) => {
-      if (cloudProducts && Array.isArray(cloudProducts)) {
-        if (cloudProducts.length > 0) {
-          setProducts(cloudProducts);
-          storageService.setProductsFromCloud(cloudProducts);
-        } else {
-          // If Firestore collection is newly initializing
-          const localProducts = storageService.getProducts();
-          if (localProducts.length > 0) {
-            setProducts(localProducts);
-          }
-        }
       }
     });
 
@@ -284,8 +294,9 @@ export const App: React.FC = () => {
     window.addEventListener('keydown', handleKeyDown);
 
     return () => {
+      isMounted = false;
+      if (unsubProducts) unsubProducts();
       unsubConfig();
-      unsubProducts();
       unsubOrders();
       unsubCustomers();
       unsubCoupons();
@@ -398,7 +409,7 @@ export const App: React.FC = () => {
     setOrders(storageService.getOrders());
     setProducts(storageService.getProducts());
     const msg = created.autoVerified
-      ? `অর্ডার #${created.orderNumber} রোবোটিক্যালি ভেরিফাইড ও নিশ্চিত হয়েছে! ডেলিভারি ট্র্যাকিং সক্রিয়।`
+      ? `অর্ডার #${created.orderNumber} সফলভাবে নিশ্চিত হয়েছে! ডেলিভারি ট্র্যাকিং সক্রিয়।`
       : `অর্ডার #${created.orderNumber} সফলভাবে গ্রহণ করা হয়েছে!`;
     showToast(msg, 'success');
   };
@@ -426,7 +437,7 @@ export const App: React.FC = () => {
     setCurrentCustomer(customer);
     setCustomers(storageService.getCustomers());
     FirestoreSyncService.saveCustomer(customer).catch(console.warn);
-    showToast(`Welcome to the Atelier, ${customer.name}`);
+    showToast(`স্বাগতম ${config.brandName}-এ, ${customer.name}!`);
   };
 
   const handleCustomerLogout = async () => {
@@ -437,7 +448,7 @@ export const App: React.FC = () => {
     }
     storageService.setCurrentCustomer(null);
     setCurrentCustomer(null);
-    showToast('Signed out of Atelier membership.');
+    showToast('সফলভাবে সাইন আউট করা হয়েছে।');
   };
 
   const handleUpdateShipping = (address: Customer['shippingAddress']) => {
@@ -779,6 +790,7 @@ export const App: React.FC = () => {
           onOpenWishlist={() => (currentCustomer ? setIsCustomerAccountOpen(true) : setIsAuthModalOpen(true))}
           onOpenOrderTracking={() => setIsOrderTrackingOpen(true)}
           onOpenSizeGuide={() => setIsSizeGuideOpen(true)}
+          onOpenPolicy={(type) => setPolicyModalType(type)}
           onQuickView={handleOpenQuickView}
           onAddToCart={(p, size) => handleAddToCart(p, size || p.sizes?.[0] || 'Standard', 1)}
           onToggleWishlist={handleToggleWishlist}
@@ -852,7 +864,7 @@ export const App: React.FC = () => {
                       Quiet Luxury, Architectural Tailoring
                     </h3>
                     <p className="text-xs text-neutral-600 max-w-xl leading-relaxed">
-                      Explore pure organic wools, raw silks, and structural silhouettes meticulously crafted in limited atelier batches.
+                      Explore pure organic fabrics, raw silks, and timeless tailoring crafted in signature curated batches.
                     </p>
                   </div>
 
@@ -982,13 +994,7 @@ export const App: React.FC = () => {
         </div>
       )}
 
-      {/* Structured Schema.org JSON-LD Script for Google & AI Search Bots (Always Rendered on Both Themes) */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(generateStoreJsonLd(config, products)) }}
-      />
-
-      {/* SEO 1,500+ Keyword Index, Domain Variations & Schema Directory (Always Rendered on Both Themes) */}
+      {/* SEO Index & Canonical Metadata + Single Schema.org JSON-LD (Always Rendered on Both Themes) */}
       <SeoDirectorySection config={config} products={products} />
 
       {/* Invisible Ethical Honeypot Canary Traps */}
@@ -1022,8 +1028,9 @@ export const App: React.FC = () => {
         onClose={() => setIsCartOpen(false)}
         cart={cart}
         config={config}
+        coupons={coupons}
         appliedCoupon={appliedCoupon}
-        onUpdateQty={handleUpdateCartQty}
+        onUpdateQuantity={handleUpdateCartQty}
         onRemoveItem={handleRemoveFromCart}
         onApplyCoupon={handleApplyCoupon}
         onRemoveCoupon={() => setAppliedCoupon(null)}
@@ -1052,6 +1059,7 @@ export const App: React.FC = () => {
         customer={currentCustomer}
         onOpenAuth={() => setIsAuthModalOpen(true)}
         onClose={() => setQuickViewProduct(null)}
+        onSelectProduct={handleOpenQuickView}
         onAddToCart={handleAddToCart}
         onToggleWishlist={handleToggleWishlist}
         isWishlisted={quickViewProduct ? currentCustomer?.wishlist?.includes(quickViewProduct.id) || false : false}
@@ -1065,10 +1073,11 @@ export const App: React.FC = () => {
         config={config}
       />
 
-      {/* Atelier Size Guide Modal */}
+      {/* Size & Measurement Guide Modal */}
       <SizeGuideModal
         isOpen={isSizeGuideOpen}
         onClose={() => setIsSizeGuideOpen(false)}
+        category={selectedCategory}
       />
 
       {/* Customer Auth Modal (Member Sign In / Register / Google OAuth with GIS) */}

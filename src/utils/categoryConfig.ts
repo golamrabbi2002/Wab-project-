@@ -25,7 +25,7 @@ const PREDEFINED_CATEGORIES: CategoryMeta[] = [
     categoryKey: 'Panjabi',
     titleBn: 'রয়্যাল পাঞ্জাবি কালেকশন',
     titleEn: 'Panjabi',
-    subtitle: 'উৎসব, জুম্মাহ ও রাজকীয় অনুষ্ঠানের জন্য জ্যাকার্ড, কটন, লিনেন ও এমব্রয়ডারি পাঞ্জাবি',
+    subtitle: 'উৎসব, জুম্মাহ ও অনুষ্ঠানের জন্য জ্যাকার্ড, সুতি, লিনেন ও এমব্রয়ডারি পাঞ্জাবি',
     badgeText: '১০০% পিওর কটন ও জ্যাকার্ড',
     accentFrom: '#131921',
     accentTo: '#232f3e',
@@ -49,7 +49,7 @@ const PREDEFINED_CATEGORIES: CategoryMeta[] = [
     categoryKey: 'Three-Piece',
     titleBn: 'ডিজাইনার থ্রি-পিস',
     titleEn: 'Three-Piece',
-    subtitle: 'লাক্সারি সুইস লন, ডিজিটাল প্রিন্ট ও গর্জিয়াস এমব্রয়ডারি থ্রি-পিস কালেকশন',
+    subtitle: 'লাক্সারি সুইস লন, ডিজিটাল প্রিন্ট ও এমব্রয়ডারি থ্রি-পিস কালেকশন',
     badgeText: 'আরামদায়ক ব্রিদেবল ফেব্রিক',
     accentFrom: '#064e3b',
     accentTo: '#065f46',
@@ -59,10 +59,10 @@ const PREDEFINED_CATEGORIES: CategoryMeta[] = [
   {
     slug: 'tops',
     categoryKey: 'Tops',
-    titleBn: 'শার্ট, টি-শার্ট ও টপস',
+    titleBn: 'শার্ট ও টপস কালেকশন',
     titleEn: 'Tops',
-    subtitle: 'স্মার্ট ফরমাল শার্ট, ক্যাজুয়াল পোলো, কুর্তি ও আধুনিক টপস কালেকশন',
-    badgeText: 'প্রিমিয়াম ফিটিং',
+    subtitle: 'স্মার্ট ফরমাল শার্ট, ক্যাজুয়াল লিনেন শার্ট, পোলো টি-শার্ট ও টপস',
+    badgeText: 'প্রিমিয়াম টেইলারিং ফিটিং',
     accentFrom: '#1e3a8a',
     accentTo: '#1d4ed8',
     pillColor: '#93c5fd',
@@ -71,9 +71,9 @@ const PREDEFINED_CATEGORIES: CategoryMeta[] = [
   {
     slug: 'bottoms',
     categoryKey: 'Bottoms',
-    titleBn: 'প্যান্ট, চিনোস ও বটমস',
+    titleBn: 'প্যান্ট, চিনোস ও ডেনিম',
     titleEn: 'Bottoms',
-    subtitle: 'স্ট্রেচ ডেনিম জিন্স, কমফোর্ট চিনোস, পায়জামা ও ফরমাল ট্রাউজার',
+    subtitle: 'স্ট্রেচ ডেনিম জিন্স, কমফোর্ট চিনোস, গ্যাবার্ডিন ও ফরমাল ট্রাউজার',
     badgeText: 'পারফেক্ট স্ট্রেচ কমফোর্ট',
     accentFrom: '#312e81',
     accentTo: '#4338ca',
@@ -83,38 +83,86 @@ const PREDEFINED_CATEGORIES: CategoryMeta[] = [
   {
     slug: 'footwear',
     categoryKey: 'Footwear',
-    titleBn: 'প্রিমিয়াম জুতা ও ফুটওয়্যার',
+    titleBn: 'জুতা, স্নিকার্স ও ফুটওয়্যার',
     titleEn: 'Footwear',
-    subtitle: 'হ্যান্ডক্রাফটেড লেদার লোফার, স্নিকার্স, অক্সফোর্ড ও কমফোর্ট স্যান্ডেল',
-    badgeText: 'অ্যান্টি-স্লিপ সোল',
+    subtitle: 'হ্যান্ডক্রাফটেড লেদার লোফার, স্নিকার্স, অক্সফোর্ড ও আরামদায়ক স্যান্ডেল',
+    badgeText: 'অ্যান্টি-স্লিপ ও কমফোর্ট সোল',
     accentFrom: '#451a03',
     accentTo: '#78350f',
     pillColor: '#fcd34d',
     featuredIcon: '👞',
   },
   {
+    slug: 'beauty-cosmetics',
+    categoryKey: 'Beauty & Cosmetics',
+    titleBn: 'বিউটি, মেকআপ ও স্কিনকেয়ার',
+    titleEn: 'Beauty & Cosmetics',
+    subtitle: 'লিপস্টিক সেট, আইশ্যাডো, ভিটামিন-সি সিরাম, নাইট ক্রিম ও প্রিমিয়াম পারফিউম',
+    badgeText: '১০০% আসল বিউটি প্রোডাক্ট',
+    accentFrom: '#831843',
+    accentTo: '#be185d',
+    pillColor: '#fbcfe8',
+    featuredIcon: '💄',
+  },
+  {
     slug: 'accessories',
     categoryKey: 'Accessories',
-    titleBn: 'ঘড়ি, ব্যাগ ও এক্সেসরিজ',
+    titleBn: 'ঘড়ি, ওয়ালেট ও এক্সেসরিজ',
     titleEn: 'Accessories',
-    subtitle: 'লাক্সারি রিস্টওয়াচ, লেদার ওয়ালেট, সানগ্লাস, পারফিউম ও ট্রেন্ডি এক্সেসরিজ',
-    badgeText: 'গিফট বক্সসহ',
+    subtitle: 'ক্রোনোগ্রাফ রিস্টওয়াচ, লেদার ওয়ালেট ও বেল্ট সেট, সানগ্লাস ও ট্রাভেল ব্যাগ',
+    badgeText: 'প্রিমিয়াম গিফট বক্সসহ',
     accentFrom: '#18181b',
     accentTo: '#3f3f46',
     pillColor: '#fde68a',
     featuredIcon: '⌚',
   },
   {
-    slug: 'household-living',
-    categoryKey: 'Household & Living',
-    titleBn: 'গৃহস্থালি ও কিচেনওয়্যার',
-    titleEn: 'Household & Living',
-    subtitle: 'হেভি-ডিউটি বালতি, ডিনার সেট, কিচেন অ্যাপ্লায়েন্স ও আধুনিক হোম লিভিং পণ্য',
-    badgeText: 'টেকসই ভার্জিন মেটেরিয়াল',
+    slug: 'kitchen-dining',
+    categoryKey: 'Kitchen & Dining',
+    titleBn: 'কিচেন, কুকওয়্যার ও ডাইনিং',
+    titleEn: 'Kitchen & Dining',
+    subtitle: 'গ্রানাইট নন-স্টিক ফ্রাই প্যান, ডিনার সেট, ইলেকট্রিক কেটলি ও আধুনিক কিচেন সামগ্রী',
+    badgeText: 'ফুড-গ্রেড ও টেকসই মান',
     accentFrom: '#134e4a',
     accentTo: '#0f766e',
     pillColor: '#5eead4',
-    featuredIcon: '🏠',
+    featuredIcon: '🍳',
+  },
+  {
+    slug: 'electronics-gadgets',
+    categoryKey: 'Electronics & Gadgets',
+    titleBn: 'গ্যাজেট ও টেক এক্সেসরিজ',
+    titleEn: 'Electronics & Gadgets',
+    subtitle: 'স্মার্টওয়াচ, ওয়্যারলেস ইয়ারবাড, ল্যাপটপ স্ট্যান্ড, কিবোর্ড ও এলইডি ডেস্ক ল্যাম্প',
+    badgeText: '১ বছরের ওয়ারেন্টি সুবিধা',
+    accentFrom: '#3b0764',
+    accentTo: '#581c87',
+    pillColor: '#d8b4fe',
+    featuredIcon: '💻',
+  },
+  {
+    slug: 'toys-kids',
+    categoryKey: 'Toys & Kids',
+    titleBn: 'শিশুদের খেলনা ও লার্নিং কিট',
+    titleEn: 'Toys & Kids',
+    subtitle: 'কাঠের মন্টেসরি ব্লক, ম্যাগনেটিক ড্রইং বোর্ড, সায়েন্স কিট ও নরম খেলনা',
+    badgeText: 'নিরাপদ নন-টক্সিক উপাদান',
+    accentFrom: '#0369a1',
+    accentTo: '#0284c7',
+    pillColor: '#bae6fd',
+    featuredIcon: '🧸',
+  },
+  {
+    slug: 'books-stationery',
+    categoryKey: 'Books & Stationery',
+    titleBn: 'বই, সাহিত্য ও স্টেশনারি',
+    titleEn: 'Books & Stationery',
+    subtitle: 'জনপ্রিয় বাংলা ও ইংরেজি বইয়ের সেট, এক্সিকিউটিভ লেদার ডায়েরি ও গিফট কলম',
+    badgeText: 'অরিজিনাল প্রিন্ট ও বাইন্ডিং',
+    accentFrom: '#713f12',
+    accentTo: '#854d0e',
+    pillColor: '#fef08a',
+    featuredIcon: '📚',
   },
   {
     slug: 'deals',
@@ -145,8 +193,8 @@ const PREDEFINED_CATEGORIES: CategoryMeta[] = [
     categoryKey: 'All',
     titleBn: 'সকল পণ্য সমাহার',
     titleEn: 'All Products',
-    subtitle: 'বিসমিল্লাহ কালেকশনের সম্পূর্ণ ক্যাটালগ — ফিল্টার ও বাছাই করে বেছে নিন আপনার পছন্দের পণ্য',
-    badgeText: '১০০+ ভেরিফাইড পণ্য',
+    subtitle: 'বিসমিল্লাহ কালেকশনের সম্পূর্ণ ক্যাটালগ — ক্যাটাগরি, মূল্য ও সাইজ ফিল্টার করে অর্ডার করুন',
+    badgeText: '১০০+ আসল মানের পণ্য',
     accentFrom: '#0f172a',
     accentTo: '#1e293b',
     pillColor: '#febd69',
@@ -159,7 +207,21 @@ export function categoryToSlug(categoryOrKey: string): string {
   if (!lower || lower === 'all') return 'all';
   if (lower === '__deals__' || lower === 'deals') return 'deals';
   if (lower === '__bestsellers__' || lower === 'bestsellers' || lower === 'best sellers') return 'bestsellers';
-  if (lower.includes('household')) return 'household-living';
+  if (lower.includes('beauty') || lower.includes('cosmetic') || lower.includes('skincare') || lower.includes('makeup')) {
+    return 'beauty-cosmetics';
+  }
+  if (lower.includes('kitchen') || lower.includes('dining') || lower.includes('household') || lower.includes('cookware')) {
+    return 'kitchen-dining';
+  }
+  if (lower.includes('electron') || lower.includes('gadget') || lower.includes('tech') || lower.includes('laptop')) {
+    return 'electronics-gadgets';
+  }
+  if (lower.includes('toy') || lower.includes('kid')) {
+    return 'toys-kids';
+  }
+  if (lower.includes('book') || lower.includes('stationery')) {
+    return 'books-stationery';
+  }
   if (lower.includes('three-piece') || lower.includes('three piece')) return 'three-piece';
 
   const found = PREDEFINED_CATEGORIES.find(
@@ -167,11 +229,13 @@ export function categoryToSlug(categoryOrKey: string): string {
   );
   if (found) return found.slug;
 
-  return lower
-    .replace(/&/g, ' ')
-    .replace(/[^a-z0-9\s-]/g, '')
-    .trim()
-    .replace(/\s+/g, '-') || 'all';
+  return (
+    lower
+      .replace(/&/g, ' ')
+      .replace(/[^a-z0-9\s-]/g, '')
+      .trim()
+      .replace(/\s+/g, '-') || 'all'
+  );
 }
 
 export function getCategoryMeta(slugOrKey: string, products: Product[] = []): CategoryMeta {
@@ -187,7 +251,7 @@ export function getCategoryMeta(slugOrKey: string, products: Product[] = []): Ca
     categoryKey: rawName,
     titleBn: `${rawName} কালেকশন`,
     titleEn: rawName,
-    subtitle: `${rawName} ক্যাটাগরির সেরা ও বাছাইকৃত প্রিমিয়াম কালেকশন — ক্যাশ অন ডেলিভারিতে অর্ডার করুন।`,
+    subtitle: `${rawName} ক্যাটাগরির সেরা ও বাছাইকৃত কালেকশন — ক্যাশ অন ডেলিভারিতে অর্ডার করুন।`,
     badgeText: 'প্রিমিয়াম কোয়ালিটি',
     accentFrom: '#1f2937',
     accentTo: '#374151',
@@ -216,17 +280,26 @@ export function filterProductsByCategoryMeta(products: Product[], meta: Category
 }
 
 export function getAllCategoryCards(products: Product[]): CategoryWithStats[] {
-  // Build base categories + any dynamically added admin categories
+  const predefinedSlugs = new Set(PREDEFINED_CATEGORIES.map((pc) => pc.slug));
   const customCats = Array.from(new Set(products.map((p) => p.category).filter(Boolean))).filter(
-    (cat) => !PREDEFINED_CATEGORIES.some((pc) => pc.categoryKey.toLowerCase() === cat.toLowerCase())
+    (cat) => !predefinedSlugs.has(categoryToSlug(cat))
   );
 
-  const metas: CategoryMeta[] = [
+  const combinedMetas: CategoryMeta[] = [
     ...PREDEFINED_CATEGORIES.filter((c) => c.slug !== 'all'),
     ...customCats.map((cat) => getCategoryMeta(cat, products)),
   ];
 
-  return metas
+  // Guarantee unique category slugs across all cards and directory links
+  const seenSlugs = new Set<string>();
+  const uniqueMetas: CategoryMeta[] = [];
+  for (const meta of combinedMetas) {
+    if (meta.slug === 'all' || seenSlugs.has(meta.slug)) continue;
+    seenSlugs.add(meta.slug);
+    uniqueMetas.push(meta);
+  }
+
+  return uniqueMetas
     .map((meta) => {
       const catProducts = filterProductsByCategoryMeta(products, meta);
       const minPrice =

@@ -329,7 +329,7 @@ export class GoogleAuthService {
       id: profile.id,
       email: profile.email.toLowerCase().trim(),
       name: profile.name || (profile.email ? profile.email.split('@')[0] : 'Customer'),
-      avatar: profile.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?q=80&w=200&auto=format&fit=crop',
+      avatar: profile.avatar || './favicon.svg',
       phone: '+880 1812-345678',
       shippingAddress: {
         street: 'House 14, Road 7, Dhanmondi',

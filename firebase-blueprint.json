@@ -22,6 +22,7 @@
         "bkashNumber": { "type": "string", "maxLength": 30 },
         "nagadNumber": { "type": "string", "maxLength": 30 },
         "rocketNumber": { "type": "string", "maxLength": 30 },
+        "catalogVersion": { "type": "string", "maxLength": 100 },
         "updatedAt": { "type": "string", "maxLength": 50 }
       },
       "required": ["brandName", "currencySymbol"]

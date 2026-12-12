@@ -84,7 +84,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       ? (isFreeStandard ? 0 : outsideDhakaFee)
       : 200; // Urgent express
 
-  const tax = (subtotal - discount) * (config.taxRate || 0.05);
+  const tax = (subtotal - discount) * (config.taxRate ?? 0);
   const total = Math.max(0, subtotal - discount + shippingCost + tax + giftWrapFee);
 
   const handleDetailsSubmit = (e: React.FormEvent) => {
@@ -102,7 +102,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       return; // Card is Coming Soon
     }
 
-    const orderNumber = `ATL-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`;
+    const orderNumber = `BIS-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`;
     const cleanTxId = SecurityService.sanitizeTransactionId(transactionId);
     const cleanSenderPhone = SecurityService.sanitizePhone(senderNumber);
 
@@ -331,7 +331,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     onChange={(e) => setSaveProfile(e.target.checked)}
                     className="rounded border-neutral-300 text-neutral-950 focus:ring-neutral-950"
                   />
-                  <span>Save this shipping address for one-click future atelier orders</span>
+                  <span>Save this shipping address for one-click future orders</span>
                 </label>
               </div>
 
@@ -408,7 +408,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-neutral-950 uppercase tracking-wide flex items-center gap-1.5">
                         <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-                        <span>Luxury Atelier Signature Gift Packaging</span>
+                        <span>Bismillah Signature Luxury Gift Packaging</span>
                       </span>
                       <span className="text-xs font-bold font-mono text-amber-900">+৳150.00</span>
                     </div>
@@ -571,7 +571,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   {/* Robotic Badge */}
                   <div className="flex items-center gap-2 p-2.5 bg-gradient-to-r from-emerald-50 to-pink-50 border border-emerald-200/80 rounded-xl text-[11px] text-emerald-900">
                     <Sparkles className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <span><strong>রোবোটিক অটো-ভেরিফিকেশন:</strong> TrxID দিয়ে সাবমিট করার সাথে সাথেই সিস্টেম স্বয়ংক্রিয়ভাবে অর্ডার Approved করে দেবে!</span>
+                    <span><strong>স্বয়ংক্রিয় পেমেন্ট কনফার্মেশন:</strong> TrxID দিয়ে সাবমিট করার সাথে সাথেই সিস্টেম অর্ডার Approved করে দেবে!</span>
                   </div>
 
                   {/* TrxID & Sender Inputs */}
@@ -651,7 +651,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   {/* Robotic Badge */}
                   <div className="flex items-center gap-2 p-2.5 bg-gradient-to-r from-emerald-50 to-orange-50 border border-emerald-200/80 rounded-xl text-[11px] text-emerald-900">
                     <Sparkles className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <span><strong>রোবোটিক অটো-ভেরিফিকেশন:</strong> নগদের TrxID দিলে স্বয়ংক্রিয়ভাবে অর্ডার Approved হয়ে ডেলিভারি প্রসেস শুরু হবে!</span>
+                    <span><strong>স্বয়ংক্রিয় পেমেন্ট কনফার্মেশন:</strong> নগদের TrxID দিলে দ্রুত অর্ডার Approved হয়ে ডেলিভারি প্রসেস শুরু হবে!</span>
                   </div>
 
                   {/* TrxID & Sender Inputs */}
@@ -849,7 +849,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 {placedOrder.autoVerified && (
                   <div className="flex items-center gap-2 p-2.5 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 text-xs font-semibold">
                     <Sparkles className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <span>⚡ <strong>রোবোটিক অটো-অ্যাপ্রুভাল:</strong> আপনার TrxID সফলভাবে রিসিভ হয়েছে এবং অর্ডারটি স্বয়ংক্রিয়ভাবে Approved করা হয়েছে!</span>
+                    <span>✓ <strong>তাৎক্ষণিক অর্ডার অনুমোদন:</strong> আপনার TrxID সফলভাবে রিসিভ হয়েছে এবং অর্ডারটি নিশ্চিত করা হয়েছে!</span>
                   </div>
                 )}
 

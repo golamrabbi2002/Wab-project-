@@ -1,5 +1,6 @@
 import { Product, StoreConfig, Coupon, Order, Customer, CartItem } from '../types';
 import { initialStoreConfig, initialProducts, initialCoupons, initialOrders } from '../data/initialData';
+import { normalizeCatalogProduct, resolveLocalImageUrl } from '../data/hundredProducts';
 import { FirestoreSyncService } from './firestoreService';
 
 const KEYS = {
@@ -24,7 +25,7 @@ const memoryCache: Record<string, any> = {
   [KEYS.CART]: []
 };
 
-const CURRENT_CATALOG_VERSION = 'bismillah_100_products_v4_2026';
+const CURRENT_CATALOG_VERSION = 'bismillah_curated_catalog_v7_2026';
 
 function checkCatalogUpgrade(): void {
   try {
@@ -116,6 +117,15 @@ export const StorageService = {
         if (!parsed.googleClientId && initialStoreConfig.googleClientId) {
           parsed.googleClientId = initialStoreConfig.googleClientId;
         }
+        const resolvedHero = resolveLocalImageUrl(parsed.heroImage);
+        parsed.heroImage =
+          resolvedHero &&
+          (resolvedHero.startsWith('data:') ||
+            /^https?:\/\//i.test(resolvedHero) ||
+            resolvedHero === initialStoreConfig.heroImage ||
+            resolvedHero.includes('fashion_sharp_wardrobe_1794162255103'))
+            ? resolvedHero
+            : initialStoreConfig.heroImage;
         memoryCache[KEYS.CONFIG] = parsed;
         return parsed;
       }
@@ -128,9 +138,21 @@ export const StorageService = {
 
   setConfigFromCloud(config: StoreConfig): void {
     try {
-      memoryCache[KEYS.CONFIG] = config;
-      safeSetItem(KEYS.CONFIG, JSON.stringify(config));
-      broadcastStorageEvent('aura_config_updated', config);
+      const resolvedHero = resolveLocalImageUrl(config.heroImage);
+      const safeConfig: StoreConfig = {
+        ...config,
+        heroImage:
+          resolvedHero &&
+          (resolvedHero.startsWith('data:') ||
+            /^https?:\/\//i.test(resolvedHero) ||
+            resolvedHero === initialStoreConfig.heroImage ||
+            resolvedHero.includes('fashion_sharp_wardrobe_1794162255103'))
+            ? resolvedHero
+            : initialStoreConfig.heroImage,
+      };
+      memoryCache[KEYS.CONFIG] = safeConfig;
+      safeSetItem(KEYS.CONFIG, JSON.stringify(safeConfig));
+      broadcastStorageEvent('aura_config_updated', safeConfig);
     } catch (e) {
       console.warn('Failed to set config from cloud', e);
     }
@@ -190,7 +212,7 @@ export const StorageService = {
     }
   },
 
-  // PRODUCTS WITH AUTOMATIC DEDUPLICATION
+  // PRODUCTS WITH AUTOMATIC DEDUPLICATION & IMAGE/CATEGORY NORMALIZATION
   getProducts(): Product[] {
     const deletedIds = new Set(this.getDeletedProductIds());
     try {
@@ -198,7 +220,10 @@ export const StorageService = {
       if (stored) {
         const parsed = JSON.parse(stored);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          const filtered = deduplicateProducts(parsed.filter(p => p && p.id && !deletedIds.has(p.id)));
+          const normalized = parsed
+            .filter((p) => p && p.id && !deletedIds.has(p.id))
+            .map((p) => normalizeCatalogProduct(p));
+          const filtered = deduplicateProducts(normalized);
           memoryCache[KEYS.PRODUCTS] = filtered;
           return filtered;
         }
@@ -207,18 +232,28 @@ export const StorageService = {
       console.warn('Failed to parse stored products', e);
     }
     if (memoryCache[KEYS.PRODUCTS] && Array.isArray(memoryCache[KEYS.PRODUCTS])) {
-      const filtered = deduplicateProducts(memoryCache[KEYS.PRODUCTS].filter((p: Product) => p && p.id && !deletedIds.has(p.id)));
+      const filtered = deduplicateProducts(
+        memoryCache[KEYS.PRODUCTS]
+          .filter((p: Product) => p && p.id && !deletedIds.has(p.id))
+          .map((p: Product) => normalizeCatalogProduct(p))
+      );
       return filtered;
     }
     // Filter initial products against deleted IDs (as initial memory fallback)
-    const filteredInitials = deduplicateProducts(initialProducts.filter(p => !deletedIds.has(p.id)));
+    const filteredInitials = deduplicateProducts(
+      initialProducts.filter((p) => !deletedIds.has(p.id)).map((p) => normalizeCatalogProduct(p))
+    );
     return filteredInitials;
   },
 
   setProductsFromCloud(cloudProducts: Product[]): void {
     try {
       const deletedIds = new Set(this.getDeletedProductIds());
-      const filtered = deduplicateProducts((cloudProducts || []).filter(p => p && p.id && !deletedIds.has(p.id)));
+      const filtered = deduplicateProducts(
+        (cloudProducts || [])
+          .filter((p) => p && p.id && !deletedIds.has(p.id))
+          .map((p) => normalizeCatalogProduct(p))
+      );
       memoryCache[KEYS.PRODUCTS] = filtered;
       safeSetItem(KEYS.PRODUCTS, JSON.stringify(filtered));
       broadcastStorageEvent('aura_products_updated', filtered);
@@ -349,7 +384,7 @@ export const StorageService = {
     const rawOrder: Order = {
       ...orderData,
       id: 'id' in orderData ? orderData.id : `ord-${Date.now()}`,
-      orderNumber: 'orderNumber' in orderData ? orderData.orderNumber : `AUR-${Math.floor(100000 + Math.random() * 900000)}`,
+      orderNumber: 'orderNumber' in orderData ? orderData.orderNumber : `BIS-${Math.floor(100000 + Math.random() * 900000)}`,
       createdAt: 'createdAt' in orderData ? orderData.createdAt : new Date().toISOString(),
     };
     const sanitized = FirestoreSyncService.sanitizeOrderPayload(rawOrder) as Order;
@@ -681,7 +716,7 @@ export const StorageService = {
       return { valid: false, message: 'Invalid or expired coupon code.' };
     }
     if (subtotal < coupon.minSpend) {
-      return { valid: false, message: `Minimum spend of $${coupon.minSpend} required for this coupon.` };
+      return { valid: false, message: `এই কুপনটি ব্যবহার করতে কমপক্ষে ৳${coupon.minSpend} টাকার অর্ডার করতে হবে।` };
     }
     return { valid: true, coupon, message: 'Coupon applied successfully!' };
   },
