@@ -1,0 +1,8 @@
+# Robots.txt for Bismillah Collection (বিসমিল্লাহ কালেকশন)
+
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/private
+
+Sitemap: https://golamrabbi2002.github.io/Wab-project-/sitemap.xml
